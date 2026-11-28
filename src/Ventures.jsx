@@ -42,13 +42,13 @@ export function Portfolio() {
         </ul>
 
         {/* The Yashvi business ecosystem, as the profile describes it. */}
-        <ol className="mt-4 grid gap-3 md:grid-cols-7">
+        <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
           {portfolio.flow.map((e, i) => (
-            <Reveal as="li" key={e.verb} delay={i * 0.06} className="relative rounded-xl border border-line bg-bg p-5">
+            <Reveal as="li" key={e.verb} delay={i * 0.06} className={`relative rounded-xl border border-line bg-bg p-5 ${i === portfolio.flow.length - 1 ? 'sm:col-span-2 xl:col-span-1' : ''}`}>
               <div className="font-medium">{e.verb}</div>
               <div className="mt-1.5 text-sm text-muted">{e.items}</div>
               {i < portfolio.flow.length - 1 && (
-                <ArrowRight size={14} className="absolute -right-[11px] top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-surface text-accent md:block" />
+                <ArrowRight size={14} className="absolute -right-[11px] top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-surface text-accent xl:block" />
               )}
             </Reveal>
           ))}
@@ -86,8 +86,8 @@ function ChapterHead({ v }) {
       <h3 className="mt-5 max-w-[22ch] text-3xl font-medium leading-[1.1] tracking-tight md:text-4xl">{v.title}</h3>
       <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-muted">{v.text}</p>
       {v.revenue && (
-        <div className="mt-6 inline-flex items-baseline gap-3 rounded-full bg-accent/[0.07] px-4 py-2">
-          <span className="num font-medium text-accent"><CountUp value={v.revenue} /></span>
+        <div className="mt-6 inline-flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-xl bg-accent/[0.07] px-4 py-2.5">
+          <span className="num shrink-0 whitespace-nowrap font-medium text-accent"><CountUp value={v.revenue} /></span>
           <span className="text-sm text-muted">FY 2025-26 turnover, {v.entity}</span>
         </div>
       )}
@@ -103,9 +103,9 @@ function ChapterHead({ v }) {
   )
 }
 
-const Stats = ({ stats, cols = 'grid-cols-2' }) =>
+const Stats = ({ stats, cols = 'grid-cols-2 sm:grid-cols-2' }) =>
   stats.length > 0 && (
-    <div className={`mt-10 grid gap-x-8 gap-y-10 ${cols}`}>
+    <div className={`mt-10 grid gap-x-6 gap-y-8 sm:gap-x-8 sm:gap-y-10 ${cols}`}>
       {stats.map((s) => <Stat key={s.label} {...s} />)}
     </div>
   )
@@ -122,8 +122,8 @@ function Venture({ v }) {
   if (layout === 'full' || layout === 'text')
     body = (
       <>
-        {v.img && <Reveal className="mb-12"><Photo src={v.img} alt={alt} className="aspect-[16/9] w-full md:aspect-[21/9]" /></Reveal>}
-        <div className={`grid gap-10 md:grid-cols-[1fr_1fr] md:gap-20 ${v.img ? '' : 'border-t border-line pt-12'}`}>
+        {v.img && <Reveal className="mb-8 md:mb-12"><Photo src={v.img} alt={alt} className="aspect-[4/3] w-full sm:aspect-[16/9] lg:aspect-[21/9]" /></Reveal>}
+        <div className={`grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-20 ${v.img ? '' : 'border-t border-line pt-12'}`}>
           <Reveal><ChapterHead v={v} /></Reveal>
           <Reveal delay={0.1}><Stats stats={v.stats} /></Reveal>
         </div>
@@ -131,11 +131,11 @@ function Venture({ v }) {
     )
   else if (layout === 'bento')
     body = (
-      <div className="grid gap-4 md:grid-cols-6 md:grid-rows-[auto_auto]">
-        <Reveal className={`rounded-xl border border-line bg-surface p-8 md:p-12 ${v.img ? 'md:col-span-3' : 'md:col-span-6'}`}><ChapterHead v={v} /></Reveal>
-        {v.img && <Reveal delay={0.05} className="md:col-span-3"><Photo src={v.img} alt={alt} className="h-full min-h-72 w-full" /></Reveal>}
+      <div className="grid gap-4 sm:grid-cols-6">
+        <Reveal className={`rounded-xl border border-line bg-surface p-6 sm:col-span-6 sm:p-8 md:p-12 ${v.img ? 'lg:col-span-3' : ''}`}><ChapterHead v={v} /></Reveal>
+        {v.img && <Reveal delay={0.05} className="sm:col-span-6 lg:col-span-3"><Photo src={v.img} alt={alt} className="aspect-[16/10] h-full w-full lg:aspect-auto lg:min-h-72" /></Reveal>}
         {v.stats.map((s, i) => (
-          <Reveal key={s.label} delay={i * 0.05} className="rounded-xl border border-line bg-surface p-8 md:col-span-2">
+          <Reveal key={s.label} delay={i * 0.05} className="rounded-xl border border-line bg-surface p-6 sm:col-span-2 md:p-8">
             <Stat {...s} />
           </Reveal>
         ))}
@@ -145,13 +145,13 @@ function Venture({ v }) {
     body = (
       <>
         <Reveal className="max-w-3xl"><ChapterHead v={v} /></Reveal>
-        <div className="mt-12 grid gap-4 md:grid-cols-2">
+        <div className="mt-12 grid gap-4 lg:grid-cols-2">
           {v.channels.map((c, i) => (
-            <Reveal key={c.name} delay={i * 0.08} className="rounded-xl border border-line bg-surface p-8 md:p-12">
-              <img src={c.logo} alt={c.name} referrerPolicy="no-referrer" className="h-16 w-auto" />
-              <div className="num mt-10 text-5xl font-medium tracking-tight md:text-6xl"><CountUp value={c.reach} /></div>
+            <Reveal key={c.name} delay={i * 0.08} className="rounded-xl border border-line bg-surface p-6 sm:p-8 md:p-12">
+              <img src={c.logo} alt={c.name} referrerPolicy="no-referrer" className="h-12 w-auto sm:h-16" />
+              <div className="num mt-8 whitespace-nowrap text-4xl font-medium tracking-tight sm:mt-10 sm:text-5xl xl:text-6xl"><CountUp value={c.reach} /></div>
               <div className="mt-2 text-sm text-muted">{c.reachLabel}</div>
-              <div className="mt-10 grid grid-cols-2 gap-8 border-t border-line pt-8">
+              <div className="mt-8 grid grid-cols-2 gap-6 border-t border-line pt-8 sm:mt-10 sm:gap-8">
                 <Stat value={c.followers} label="Followers" />
                 <Stat value={c.pieces} label={c.piecesLabel} />
               </div>
@@ -163,8 +163,8 @@ function Venture({ v }) {
   else {
     const flip = layout === 'split-r'
     body = (
-      <div className="grid items-center gap-10 md:grid-cols-2 md:gap-20">
-        <Reveal className={flip ? 'md:order-2' : ''}><Photo src={v.img} alt={alt} className="aspect-[4/5] w-full" /></Reveal>
+      <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-20">
+        <Reveal className={flip ? 'lg:order-2' : ''}><Photo src={v.img} alt={alt} className="aspect-[4/3] w-full sm:aspect-[16/10] lg:aspect-[4/5]" /></Reveal>
         <Reveal delay={0.1}>
           <ChapterHead v={v} />
           <Stats stats={v.stats} />
@@ -190,10 +190,10 @@ function Venture({ v }) {
 
 function Coal() {
   return (
-    <Reveal className="mt-12 grid gap-10 rounded-xl border border-line bg-surface p-8 md:grid-cols-[1fr_2fr] md:p-12">
+    <Reveal className="mt-12 grid gap-8 rounded-xl border border-line bg-surface p-6 sm:p-8 md:grid-cols-[1fr_2fr] md:gap-10 md:p-12">
       <div>
         <div className="text-sm text-muted">Sourcing network</div>
-        <ul className="mt-5 space-y-2 text-2xl font-medium tracking-tight">
+        <ul className="mt-5 grid grid-cols-2 gap-2 text-xl font-medium tracking-tight sm:text-2xl md:grid-cols-1">
           {coal.origins.map((o) => <li key={o}>{o}</li>)}
         </ul>
       </div>
@@ -214,9 +214,9 @@ function Coal() {
 
 function Salt() {
   return (
-    <Reveal className="mt-12 grid gap-4 md:grid-cols-3">
+    <Reveal className="mt-12 grid gap-4 sm:grid-cols-3">
       {salt.map((s) => (
-        <div key={s.label} className="rounded-xl border border-line bg-surface p-8">
+        <div key={s.label} className="rounded-xl border border-line bg-surface p-6 md:p-8">
           <div className="num text-2xl font-medium">{s.value}</div>
           <div className="mt-2 text-sm text-muted">{s.label}</div>
         </div>
@@ -227,7 +227,7 @@ function Salt() {
 
 function Rmc() {
   return (
-    <Reveal className="mt-12 grid gap-10 border-t border-line pt-10 md:grid-cols-3">
+    <Reveal className="mt-12 grid gap-8 border-t border-line pt-10 md:grid-cols-2 xl:grid-cols-3">
       {[['Projects served', rmc.projects], ['Clients', rmc.clients]].map(([label, items]) => (
         <div key={label}>
           <div className="text-sm text-muted">{label}</div>
@@ -247,19 +247,19 @@ function Rmc() {
 // Portfolio statistics: mixed units (sq ft, count, ₹), so tiles rather than a shared-axis chart.
 function RealEstate() {
   return (
-    <Reveal className="mt-4 grid gap-4 md:grid-cols-[2fr_1fr]">
-      <div className="rounded-xl border border-line bg-surface p-8 md:p-12">
+    <Reveal className="mt-4 grid gap-4 lg:grid-cols-[2fr_1fr]">
+      <div className="rounded-xl border border-line bg-surface p-6 sm:p-8 md:p-12">
         <div className="text-sm text-muted">Portfolio statistics</div>
-        <div className="mt-8 grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
           {realestate.stats.map((s) => (
             <div key={s.label}>
-              <div className="num whitespace-nowrap text-3xl font-medium tracking-tight"><CountUp value={s.display} /></div>
+              <div className="num whitespace-nowrap text-[1.6rem] font-medium tracking-tight xl:text-3xl"><CountUp value={s.display} /></div>
               <div className="mt-1 text-sm text-muted">{s.unit ? `${s.unit}, ` : ''}{s.label.toLowerCase()}</div>
             </div>
           ))}
         </div>
       </div>
-      <div className="flex flex-col rounded-xl bg-accent p-8 text-on-accent md:p-12">
+      <div className="flex flex-col rounded-xl bg-accent p-6 text-on-accent sm:p-8 md:p-12">
         <div className="text-sm opacity-80">Selected associations</div>
         <ul className="mt-6 space-y-2 text-3xl font-semibold tracking-tight">
           {realestate.brands.map((b) => <li key={b}>{b}</li>)}
@@ -288,7 +288,7 @@ function Umbrella() {
           hidden: { clipPath: 'inset(0% 50% 0% 50%)' },
           show: { clipPath: 'inset(0% 0% 0% 0%)', transition: { duration: 1.1, ease } },
         }}
-        className="grid gap-6 bg-accent px-8 py-10 text-on-accent md:grid-cols-[1fr_auto] md:items-end md:px-12 md:py-12"
+        className="grid gap-6 bg-accent px-6 py-8 text-on-accent sm:px-8 sm:py-10 md:grid-cols-[1fr_auto] md:items-end md:px-12 md:py-12"
       >
         <div>
           <div className="text-3xl font-medium tracking-tight md:text-4xl">{umbrella.name}</div>
@@ -300,16 +300,16 @@ function Umbrella() {
         </div>
       </motion.div>
 
-      <ul className="grid grid-cols-2 gap-3 px-6 pb-8 pt-6 md:grid-cols-5 md:px-12 md:pb-10 md:pt-0">
+      <ul className="grid grid-cols-2 gap-3 px-4 pb-6 pt-6 sm:px-6 sm:pb-8 lg:grid-cols-5 lg:px-12 lg:pb-10 lg:pt-0">
         {umbrella.capabilities.map((c, i) => {
           const Icon = umbrellaIcons[c.icon]
           return (
-            <li key={c.label} className={`flex flex-col items-center ${i === umbrella.capabilities.length - 1 ? 'col-span-2 md:col-span-1' : ''}`}>
+            <li key={c.label} className={`flex flex-col items-center ${i === umbrella.capabilities.length - 1 ? 'col-span-2 lg:col-span-1' : ''}`}>
               {/* Stem from the canopy (desktop only, where the five sit in one row). */}
               <motion.span
                 aria-hidden
                 variants={seq(0.75 + i * 0.07, { scaleY: 0 }, { scaleY: 1 })}
-                className="hidden h-10 w-px origin-top bg-accent/30 md:block"
+                className="hidden h-10 w-px origin-top bg-accent/30 lg:block"
               />
               <motion.div
                 variants={seq(0.95 + i * 0.07, { opacity: 0, y: 16 }, { opacity: 1, y: 0 })}
@@ -328,7 +328,7 @@ function Umbrella() {
 
       <motion.div
         variants={seq(1.35, { opacity: 0 }, { opacity: 1 })}
-        className="flex flex-wrap items-center gap-x-8 gap-y-2 border-t border-line px-8 py-5 text-sm md:px-12"
+        className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line px-6 py-5 text-sm sm:gap-x-8 sm:px-8 md:px-12"
       >
         <span className="text-muted">Delivering</span>
         {umbrella.formats.map((f) => <span key={f} className="font-medium">{f}</span>)}

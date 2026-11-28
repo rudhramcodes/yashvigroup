@@ -76,11 +76,27 @@ export function CountUp({ value }) {
   return <span ref={ref}>{raw && !reduce ? value.replace(raw, fmt(0)) : value}</span>
 }
 
-export function Stat({ value, label, big }) {
+// Big number, small unit: "14,00,000 MT" renders as 14,00,000 + a smaller "MT", so values never break mid-figure.
+const splitUnit = (v) => {
+  const i = v.indexOf(' ')
+  return i > 0 && /\d/.test(v.slice(0, i)) ? [v.slice(0, i), v.slice(i + 1)] : [v, '']
+}
+const statSize = {
+  big: 'text-5xl md:text-6xl',
+  md: 'text-[1.6rem] sm:text-3xl lg:text-4xl',
+  sm: 'text-2xl sm:text-3xl',
+}
+
+export function Stat({ value, label, big, size = big ? 'big' : 'md' }) {
+  const [num, unit] = splitUnit(value)
   return (
-    <div>
-      <div className={`num font-medium tracking-tight ${big ? 'text-5xl md:text-6xl' : 'text-3xl md:text-4xl'}`}><CountUp value={value} /></div>
-      <div className="mt-2 text-sm text-muted">{label}</div>
+    <div className="min-w-0">
+      {/* The figure never breaks; the unit may drop below it on very narrow columns. */}
+      <div className={`num flex flex-wrap items-baseline gap-x-1.5 font-medium leading-none tracking-tight ${statSize[size]}`}>
+        <span className={/\d/.test(num) ? 'whitespace-nowrap' : ''}><CountUp value={num} /></span>
+        {unit && <span className="text-[0.5em] font-medium tracking-normal text-muted">{unit}</span>}
+      </div>
+      <div className={`mt-2.5 text-muted ${size === 'sm' ? 'text-xs sm:text-sm' : 'text-sm'}`}>{label}</div>
     </div>
   )
 }

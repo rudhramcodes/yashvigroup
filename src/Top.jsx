@@ -298,10 +298,10 @@ export function Highlights() {
         <Head eyebrow="Investment highlights" title={highlights.title} />
 
         <div className="mt-14 grid gap-4 lg:grid-cols-[1.15fr_1fr]">
-          <Reveal className="flex flex-col justify-between gap-10 rounded-xl bg-accent p-8 text-on-accent md:p-12">
+          <Reveal className="flex flex-col justify-between gap-10 rounded-xl bg-accent p-6 text-on-accent sm:p-8 md:p-12">
             <div className="text-sm opacity-80">Consolidated group turnover, {latest.year}</div>
             <div>
-              <div className="num whitespace-nowrap text-6xl font-medium leading-none tracking-tighter md:text-8xl">
+              <div className="num whitespace-nowrap text-5xl font-medium leading-none tracking-tighter sm:text-6xl md:text-8xl">
                 <CountUp value={`₹${latest.value.toFixed(2)} B`} />
               </div>
               <div className="mt-6 flex flex-wrap gap-x-10 gap-y-4 text-sm">
@@ -310,10 +310,10 @@ export function Highlights() {
               </div>
             </div>
           </Reveal>
-          <div className="grid grid-cols-3 gap-4 lg:grid-cols-1">
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 lg:grid-cols-1">
             {highlights.stats.map((s, i) => (
-              <Reveal key={s.label} delay={0.06 * i} className="flex flex-col justify-center rounded-xl border border-line bg-surface p-6 md:p-8">
-                <Stat {...s} />
+              <Reveal key={s.label} delay={0.06 * i} className="flex flex-col justify-center rounded-xl border border-line bg-surface p-4 sm:p-6 md:p-8">
+                <Stat {...s} size="sm" />
               </Reveal>
             ))}
           </div>
@@ -323,7 +323,7 @@ export function Highlights() {
           {highlights.points.map((p, i) => (
             <Reveal key={p.title} delay={0.06 * i} className="flex flex-col rounded-xl border border-line bg-surface p-7">
               <div className="text-sm font-medium text-accent">{p.title}</div>
-              <div className="num mt-8 text-4xl font-medium tracking-tight">
+              <div className="num mt-6 text-3xl font-medium tracking-tight sm:mt-8 sm:text-4xl">
                 <CountUp value={p.share ? `${coreShare.toFixed(1)}%` : p.value} />
               </div>
               <p className="mt-3 text-sm leading-relaxed text-muted">
