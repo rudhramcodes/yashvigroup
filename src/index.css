@@ -1,1 +1,33 @@
 @import "tailwindcss";
+
+/* Brand tokens. Swap these when the logo colours / agency mood board arrive. */
+/* Light theme only (owner's choice). Cool "mist" canvas drawn from the brand navy, with white cards and sections on top. */
+:root {
+  color-scheme: light;
+  --bg: #f4f6fa;       /* page canvas */
+  --surface: #ffffff;  /* cards and alternating sections */
+  --ink: #131a26;
+  --muted: #566176;
+  --line: #dde3ec;
+  --accent: #20396a;   /* Yashvi navy, from the group logo */
+  --on-accent: #f8fafc;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+body { @apply bg-bg text-ink font-sans antialiased; }
+.num { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

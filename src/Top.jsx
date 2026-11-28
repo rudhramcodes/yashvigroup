@@ -1,0 +1,444 @@
+import { useEffect, useRef, useState } from 'react'
+import { motion, animate, AnimatePresence, useMotionValue, useReducedMotion, useScroll, useTransform, useMotionValueEvent } from 'motion/react'
+import { ArrowDown, ArrowLeft, ArrowRight, List, X } from '@phosphor-icons/react'
+import { logo, hero, highlights, financials, founder, journey, ease } from './data'
+import { Reveal, Photo, Stat, CountUp, Section, Head } from './ui'
+
+// Nav follows the investor story: overview, numbers, portfolio, growth, people, impact.
+const links = [
+  ['Overview', 'overview'],
+  ['Financials', 'financials'],
+  ['Portfolio', 'portfolio'],
+  ['Growth', 'growth'],
+  ['Leadership', 'leadership'],
+  ['Impact', 'foundation'],
+]
+
+// Smooth, eased scroll to a section (offset for the fixed header). The header stays put while it runs.
+let navigating = false
+function go(id) {
+  const el = document.getElementById(id)
+  if (!el) return
+  const to = id === 'top' ? 0 : el.getBoundingClientRect().top + window.scrollY - 72
+  navigating = true
+  animate(window.scrollY, to, {
+    duration: 1.1,
+    ease,
+    onUpdate: (v) => window.scrollTo({ top: v, behavior: 'instant' }),
+    onComplete: () => { navigating = false },
+  })
+}
+
+const onNav = (id, after) => (e) => {
+  e.preventDefault()
+  after?.()
+  go(id)
+}
+
+// Y mark cropped out of the Drive logo PNG (the file has wide transparent padding).
+function Mark({ light }) {
+  return (
+    <span className="relative block h-9 overflow-hidden" style={{ aspectRatio: '980 / 940' }}>
+      <img
+        src={logo} alt="" referrerPolicy="no-referrer"
+        className={`absolute max-w-none transition-[filter] duration-500 ${light ? 'brightness-0 invert' : ''}`}
+        style={{ width: '275.1%', left: '-86.73%', top: '-31.6%' }}
+      />
+    </span>
+  )
+}
+
+// Transparent over the hero, frosted white once scrolled. Hides on scroll down, returns on scroll up.
+// The active section gets a sliding pill (shared layoutId).
+export function Nav() {
+  const { scrollY, scrollYProgress } = useScroll()
+  const [hidden, setHidden] = useState(false)
+  const [solid, setSolid] = useState(false)
+  const [active, setActive] = useState(null)
+  const [hover, setHover] = useState(null)
+  const [open, setOpen] = useState(false)
+
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    const down = !navigating && y > 320 && y > (scrollY.getPrevious() ?? 0)
+    if (down !== hidden && !open) setHidden(down)
+    if ((y > 40) !== solid) setSolid(y > 40)
+  })
+
+  useEffect(() => {
+    const alias = { ventures: 'portfolio', top: null }
+    const io = new IntersectionObserver(
+      // Venture chapters count as Portfolio; the hero clears the pill.
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id in alias ? alias[e.target.id] : e.target.id)),
+      { rootMargin: '-45% 0px -50% 0px' },
+    )
+    ;[...links.map(([, id]) => id), 'ventures', 'top'].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el) })
+    return () => io.disconnect()
+  }, [])
+
+  const light = !solid && !open
+  const pill = hover ?? active
+
+  return (
+    <motion.header
+      initial={{ y: -80, opacity: 0 }}
+      animate={{ y: hidden ? '-100%' : '0%', opacity: 1 }}
+      transition={{ duration: 0.6, ease }}
+      className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,box-shadow] duration-500 ${
+        light ? 'border-b border-transparent bg-transparent' : 'border-b border-line/80 bg-bg/90 shadow-[0_8px_30px_-12px_rgba(21,24,30,0.12)] backdrop-blur-xl'
+      }`}
+    >
+      <nav className="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between px-4 md:px-8">
+        <a href="#top" onClick={onNav('top', () => setOpen(false))} aria-label="Yashvi Group home" className="flex items-center gap-3">
+          <Mark light={light} />
+          <span className={`leading-tight transition-colors duration-500 ${light ? 'text-[#f4f4f2]' : 'text-ink'}`}>
+            <span className="block text-[17px] font-semibold tracking-tight">Yashvi Group</span>
+            <span className={`block text-[11px] tracking-wide ${light ? 'text-[#f4f4f2]/70' : 'text-muted'}`}>of Companies</span>
+          </span>
+        </a>
+
+        <ul
+          onMouseLeave={() => setHover(null)}
+          className={`hidden items-center gap-0.5 rounded-full p-1 text-sm transition-colors duration-500 lg:flex ${light ? 'bg-white/10 backdrop-blur-md' : 'bg-surface'}`}
+        >
+          {links.map(([label, id]) => (
+            <li key={id} className="relative">
+              {pill === id && (
+                <motion.span
+                  layoutId="nav-pill"
+                  className={`absolute inset-0 rounded-full ${light ? 'bg-white/20' : 'bg-bg shadow-sm'}`}
+                  transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                />
+              )}
+              <a
+                href={`#${id}`}
+                onClick={onNav(id)}
+                onMouseEnter={() => setHover(id)}
+                className={`relative block rounded-full px-3.5 py-2 transition-colors ${
+                  light ? 'text-[#f4f4f2]/85 hover:text-[#f4f4f2]' : pill === id ? 'text-ink' : 'text-muted hover:text-ink'
+                }`}
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div className="flex items-center gap-2">
+          <motion.a
+            href="#contact" onClick={onNav('contact')}
+            whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }}
+            className="hidden rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-on-accent sm:block"
+          >
+            Contact us
+          </motion.a>
+          <button
+            type="button" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
+            className={`grid size-11 place-items-center rounded-full lg:hidden ${light ? 'bg-white/15 text-[#f4f4f2]' : 'bg-surface text-ink'}`}
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span key={open ? 'x' : 'm'} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
+                {open ? <X size={20} /> : <List size={20} />}
+              </motion.span>
+            </AnimatePresence>
+          </button>
+        </div>
+      </nav>
+      {/* Reading progress through the story. */}
+      <motion.div style={{ scaleX: scrollYProgress }} className={`absolute inset-x-0 bottom-0 h-0.5 origin-left bg-accent transition-opacity duration-500 ${light ? 'opacity-0' : 'opacity-100'}`} />
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.4, ease }}
+            className="overflow-hidden border-t border-line bg-bg lg:hidden"
+          >
+            <ul className="px-4 py-4">
+              {[...links, ['Contact us', 'contact']].map(([label, id], i) => (
+                <motion.li key={id} initial={{ x: -16, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.05 + i * 0.05, ease }}>
+                  <a href={`#${id}`} onClick={onNav(id, () => setOpen(false))} className="block border-b border-line py-4 text-2xl font-medium tracking-tight last:border-0">
+                    {label}
+                  </a>
+                </motion.li>
+              ))}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.header>
+  )
+}
+
+const SLIDE_MS = 6500
+
+// Rotating photo backdrop (crossfade + slow Ken Burns zoom), word-by-word headline reveal,
+// scroll parallax, and slide tabs whose bars fill as each photo plays.
+export function Hero() {
+  const ref = useRef(null)
+  const reduce = useReducedMotion()
+  const [i, setI] = useState(0)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '22%'])
+  const textY = useTransform(scrollYProgress, [0, 1], ['0%', '-18%'])
+  const fade = useTransform(scrollYProgress, [0, 0.55], [1, 0])
+  const slides = hero.slides
+
+  useEffect(() => {
+    if (reduce) return
+    const t = setTimeout(() => setI((n) => (n + 1) % slides.length), SLIDE_MS)
+    return () => clearTimeout(t)
+  }, [i, reduce, slides.length])
+
+  return (
+    <section ref={ref} id="top" className="relative flex min-h-[100dvh] items-end overflow-hidden bg-[#0e0f11]">
+      <motion.div style={{ y: bgY }} className="absolute inset-0">
+        <AnimatePresence initial={false}>
+          <motion.img
+            key={i}
+            src={slides[i].img} alt={slides[i].alt} referrerPolicy="no-referrer" fetchPriority={i === 0 ? 'high' : undefined}
+            className="absolute inset-0 h-full w-full object-cover"
+            initial={{ opacity: 0, scale: 1.14 }}
+            animate={{ opacity: 1, scale: 1.02 }}
+            exit={{ opacity: 0 }}
+            transition={{ opacity: { duration: 1.4, ease }, scale: { duration: SLIDE_MS / 1000 + 1.4, ease: 'linear' } }}
+          />
+        </AnimatePresence>
+        {/* Preload the next slide so the crossfade never shows a blank frame. */}
+        <link rel="preload" as="image" href={slides[(i + 1) % slides.length].img} />
+      </motion.div>
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0e0f11]/90 via-[#0e0f11]/40 to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#0e0f11]/60 to-transparent" />
+
+      <motion.div style={{ opacity: fade, y: textY }} className="relative mx-auto w-full max-w-[1320px] px-4 pb-8 pt-32 md:px-8 md:pb-10">
+        <h1 className="max-w-[14ch] text-5xl font-medium leading-[1.05] tracking-tight text-[#f4f4f2] md:text-7xl lg:text-8xl">
+          {hero.title.split(' ').map((w, n) => (
+            <span key={n} className="-mb-[0.15em] inline-block overflow-hidden pb-[0.15em] align-bottom">
+              <motion.span
+                className="inline-block"
+                initial={{ y: '110%', rotate: 4 }} animate={{ y: '0%', rotate: 0 }}
+                transition={{ duration: 1.1, delay: 0.3 + n * 0.09, ease }}
+              >
+                {w}&nbsp;
+              </motion.span>
+            </span>
+          ))}
+        </h1>
+
+        <div className="mt-8 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <motion.p
+            initial={{ opacity: 0, y: 20, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            transition={{ duration: 1, delay: 0.85, ease }}
+            className="max-w-[46ch] text-lg leading-relaxed text-[#f4f4f2]/80"
+          >
+            {hero.sub}
+          </motion.p>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 1, ease }}
+            className="flex flex-wrap gap-3"
+          >
+            <motion.a
+              href="#overview" onClick={onNav('overview')} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}
+              className="group inline-flex items-center gap-2 rounded-full bg-[#f4f4f2] px-6 py-3.5 text-[15px] font-medium text-[#15181e]"
+            >
+              Explore the group
+              <ArrowDown size={16} className="transition-transform duration-300 group-hover:translate-y-0.5" />
+            </motion.a>
+            <motion.a
+              href="#financials" onClick={onNav('financials')} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}
+              className="inline-flex items-center rounded-full border border-white/30 bg-white/5 px-6 py-3.5 text-[15px] font-medium text-[#f4f4f2] backdrop-blur-md transition-colors hover:bg-white/15"
+            >
+              View financials
+            </motion.a>
+          </motion.div>
+        </div>
+
+        {/* Slide tabs: click to jump; the active bar fills over the slide's duration. */}
+        <motion.ol
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 1.2 }}
+          className="mt-14 grid grid-cols-3 gap-4 md:gap-8"
+        >
+          {slides.map((sl, n) => (
+            <li key={sl.id}>
+              <button type="button" onClick={() => setI(n)} className="group w-full text-left" aria-label={`Show ${sl.label}`} aria-current={n === i}>
+                <span className="block h-0.5 overflow-hidden rounded-full bg-white/20">
+                  {n === i && (
+                    <motion.span
+                      key={`${i}-bar`}
+                      className="block h-full origin-left bg-[#f4f4f2]"
+                      initial={{ scaleX: reduce ? 1 : 0 }} animate={{ scaleX: 1 }}
+                      transition={{ duration: SLIDE_MS / 1000, ease: 'linear' }}
+                    />
+                  )}
+                </span>
+                <span className={`mt-3 block truncate text-xs transition-colors duration-500 md:text-sm ${n === i ? 'text-[#f4f4f2]' : 'text-[#f4f4f2]/50 group-hover:text-[#f4f4f2]/80'}`}>
+                  {sl.label}
+                </span>
+              </button>
+            </li>
+          ))}
+        </motion.ol>
+      </motion.div>
+    </section>
+  )
+}
+
+// Investment highlights: the one-screen answer to "why look closer?".
+// Derived figures (CAGR, coal and salt share) are computed from financials so they always match the chart below.
+export function Highlights() {
+  const t = financials.turnover
+  const cagr = ((t.at(-1).value / t[0].value) ** (1 / (t.length - 1)) - 1) * 100
+  const core = financials.byCompany.filter((c) => ['Coal', 'Industrial Salt'].includes(c.business)).reduce((s, c) => s + c.value, 0)
+  const coreShare = (core / financials.companyTotal) * 100
+  const latest = t.at(-1)
+
+  return (
+    <section id="overview" className="py-20 md:py-28">
+      <div className="mx-auto max-w-[1320px] px-4 md:px-8">
+        <Head eyebrow="Investment highlights" title={highlights.title} />
+
+        <div className="mt-14 grid gap-4 lg:grid-cols-[1.15fr_1fr]">
+          <Reveal className="flex flex-col justify-between gap-10 rounded-xl bg-accent p-8 text-on-accent md:p-12">
+            <div className="text-sm opacity-80">Consolidated group turnover, {latest.year}</div>
+            <div>
+              <div className="num whitespace-nowrap text-6xl font-medium leading-none tracking-tighter md:text-8xl">
+                <CountUp value={`₹${latest.value.toFixed(2)} B`} />
+              </div>
+              <div className="mt-6 flex flex-wrap gap-x-10 gap-y-4 text-sm">
+                <span><span className="num text-2xl font-medium"><CountUp value={`${cagr.toFixed(1)}%`} /></span><span className="ml-2 opacity-80">two-year turnover CAGR</span></span>
+                <span><span className="num text-2xl font-medium">{t[0].year.slice(3)}</span><span className="ml-2 opacity-80">to</span><span className="num ml-2 text-2xl font-medium">{latest.year.slice(3)}</span></span>
+              </div>
+            </div>
+          </Reveal>
+          <div className="grid grid-cols-3 gap-4 lg:grid-cols-1">
+            {highlights.stats.map((s, i) => (
+              <Reveal key={s.label} delay={0.06 * i} className="flex flex-col justify-center rounded-xl border border-line bg-surface p-6 md:p-8">
+                <Stat {...s} />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {highlights.points.map((p, i) => (
+            <Reveal key={p.title} delay={0.06 * i} className="flex flex-col rounded-xl border border-line bg-surface p-7">
+              <div className="text-sm font-medium text-accent">{p.title}</div>
+              <div className="num mt-8 text-4xl font-medium tracking-tight">
+                <CountUp value={p.share ? `${coreShare.toFixed(1)}%` : p.value} />
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-muted">
+                {p.share ? 'of FY 2025-26 company-wise turnover came from the coal and industrial salt companies.' : p.text}
+              </p>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function Founder() {
+  return (
+    <Section id="leadership" className="py-20 md:py-28">
+      <div className="grid items-center gap-10 md:grid-cols-[5fr_7fr] md:gap-20">
+        <Reveal>
+          {founder.img ? <Photo src={founder.img} alt={founder.name} className="aspect-[4/5] w-full" /> : (
+            // TODO: founder portrait. Brand panel until it arrives.
+            <div className="grid aspect-[4/5] w-full place-items-center rounded-xl bg-accent">
+              <img src={logo} alt="" referrerPolicy="no-referrer" className="w-2/5 brightness-0 invert" />
+            </div>
+          )}
+        </Reveal>
+        <div>
+          <Head title={founder.title} />
+          <Reveal delay={0.1}>
+            <div className="mt-8 max-w-[58ch] space-y-5 text-lg leading-relaxed text-muted">
+              {founder.story.map((p) => <p key={p}>{p}</p>)}
+            </div>
+            <ul className="mt-8 flex flex-wrap gap-2">
+              {founder.experience.map((e) => <li key={e} className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm">{e}</li>)}
+            </ul>
+            <div className="mt-10 border-t border-line pt-6">
+              <div className="font-medium">{founder.name}</div>
+              <div className="text-sm text-muted">{founder.role}</div>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </Section>
+  )
+}
+
+// Draggable Motion slider, contained to the page width. Arrows step one card; the bar shows progress.
+export function Journey() {
+  const view = useRef(null)
+  const track = useRef(null)
+  const x = useMotionValue(0)
+  const [min, setMin] = useState(0)
+  const progress = useTransform(x, [0, min || -1], [0, 1])
+
+  useEffect(() => {
+    const measure = () => setMin(Math.min(0, view.current.offsetWidth - track.current.scrollWidth))
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(view.current)
+    return () => ro.disconnect()
+  }, [])
+
+  const cardW = () => track.current.firstElementChild.offsetWidth + 16
+  const snap = (v) => Math.max(min, Math.min(0, Math.round(v / cardW()) * cardW()))
+  const step = (dir) => {
+    animate(x, snap(x.get() - dir * cardW()), { type: 'spring', stiffness: 260, damping: 34 })
+  }
+
+  return (
+    <section className="py-16 md:py-24">
+      <div className="mx-auto max-w-[1320px] px-4 md:px-8">
+        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <Head title={journey.title} text={journey.text} />
+          <div className="flex gap-2">
+            {[[-1, ArrowLeft, 'Previous'], [1, ArrowRight, 'Next']].map(([d, Icon, label]) => (
+              <button
+                key={label} type="button" aria-label={label} onClick={() => step(d)}
+                className="grid size-12 place-items-center rounded-full border border-line bg-bg text-ink transition hover:border-accent hover:text-accent active:scale-95"
+              >
+                <Icon size={18} />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div ref={view} className="mt-10 cursor-grab overflow-hidden active:cursor-grabbing">
+          <motion.ol
+            ref={track}
+            drag="x"
+            dragConstraints={{ left: min, right: 0 }}
+            dragElastic={0.08}
+            dragTransition={{ bounceStiffness: 300, bounceDamping: 30, modifyTarget: snap }}
+            style={{ x }}
+            className="flex gap-4"
+          >
+            {journey.items.map((j, i) => (
+              <motion.li
+                key={j.title}
+                initial={{ opacity: 0, x: 40 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8, delay: Math.min(i, 5) * 0.06, ease }}
+                className="shrink-0 basis-[85%] select-none rounded-xl border border-line bg-surface p-6 sm:basis-[calc((100%-1rem)/2)] lg:basis-[calc((100%-3rem)/4)]"
+              >
+                <div className="num h-5 text-sm font-medium text-accent">{j.year}</div>
+                <div className="mt-6 text-lg font-medium">{j.title}</div>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{j.text}</p>
+              </motion.li>
+            ))}
+          </motion.ol>
+        </div>
+
+        <div className="mt-6 h-px bg-line">
+          <motion.div style={{ scaleX: progress }} className="h-px origin-left bg-accent" />
+        </div>
+      </div>
+    </section>
+  )
+}
