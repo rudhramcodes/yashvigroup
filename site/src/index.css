@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* Brand tokens. Swap these when the logo colours / agency mood board arrive. */
+:root {
+  --bg: #f6f6f4;
+  --surface: #ecece8;
+  --ink: #17181a;
+  --muted: #5d6066;
+  --line: #d9d9d4;
+  --accent: #20396a; /* Yashvi navy, from the group logo */
+  --on-accent: #f6f6f4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111214;
+    --surface: #1b1c1f;
+    --ink: #ececea;
+    --muted: #9a9da3;
+    --line: #2c2e32;
+    --accent: #8ea6dc;
+    --on-accent: #111214;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+body { @apply bg-bg text-ink font-sans antialiased; }
+.num { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
