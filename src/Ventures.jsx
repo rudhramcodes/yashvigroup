@@ -33,17 +33,21 @@ export function Portfolio() {
                 key={st.verb}
                 onMouseEnter={() => setOn(i)}
                 onFocus={() => setOn(i)}
-                className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 gap-y-5 border-t border-line py-7 sm:grid-cols-[3rem_minmax(0,11rem)_minmax(0,1fr)] sm:gap-x-6 xl:grid-cols-[3rem_minmax(0,10rem)_minmax(0,1fr)]"
+                className="relative border-t border-line py-6 sm:grid sm:grid-cols-[3rem_minmax(0,11rem)_minmax(0,1fr)] sm:grid-rows-[auto_1fr] lg:grid-cols-[3rem_minmax(0,14rem)_minmax(0,1fr)] sm:gap-x-6 sm:py-7 xl:grid-cols-[3rem_minmax(0,10rem)_minmax(0,1fr)] xl:py-6"
               >
-                {/* The live stage's rule draws across the top border. */}
-                <span aria-hidden className={`absolute inset-x-0 -top-px h-px origin-left bg-accent transition-transform duration-700 ease-out ${on === i ? 'scale-x-100' : 'scale-x-0'}`} />
-                <span className={`num pt-1 text-sm transition-colors duration-300 ${on === i ? 'text-accent' : 'text-muted'}`}>{String(i + 1).padStart(2, '0')}</span>
-                <div className="flex items-start justify-between gap-4 sm:block">
-                  <h3 className="text-xl font-medium leading-tight tracking-tight md:text-2xl">{st.verb}</h3>
-                  <StageThumb st={st} className="size-14 shrink-0 sm:mt-4 sm:size-20 xl:hidden" />
+                {/* The live stage's rule draws across the top border (desktop, where hover drives the panel). */}
+                <span aria-hidden className={`absolute inset-x-0 -top-px hidden h-px origin-left bg-accent transition-transform duration-700 ease-out xl:block ${on === i ? 'scale-x-100' : 'scale-x-0'}`} />
+                {/* Phone: a wide picture with number and verb set on it. sm+: the parts drop into the row grid. */}
+                <div className="relative overflow-hidden rounded-xl sm:contents">
+                  <StageThumb st={st} className="aspect-[16/10] w-full sm:col-start-2 sm:row-start-2 sm:mt-4 sm:aspect-[4/3] xl:hidden" />
+                  {st.img && <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent sm:hidden" />}
+                  <div className="absolute bottom-4 left-4 right-4 text-white sm:contents">
+                    <span className={`num block text-xs text-white/80 transition-colors duration-300 sm:col-start-1 sm:row-start-1 sm:pt-1 sm:text-sm sm:text-muted ${on === i ? 'xl:text-accent' : ''}`}>{String(i + 1).padStart(2, '0')}</span>
+                    <h3 className="mt-0.5 text-2xl font-medium leading-tight tracking-tight sm:col-start-2 sm:row-start-1 sm:mt-0 sm:text-xl sm:text-ink md:text-2xl">{st.verb}</h3>
+                  </div>
                 </div>
 
-                <ul className={`col-span-2 grid gap-3 sm:col-span-1 sm:col-start-3 sm:row-start-1 ${st.sectors.length > 1 ? 'md:grid-cols-2' : ''}`}>
+                <ul className={`mt-4 grid gap-3 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:mt-0 ${st.sectors.length > 1 ? 'md:grid-cols-2' : ''}`}>
                   {st.sectors.map((id) => {
                     const s = sector[id]
                     return (
@@ -90,7 +94,7 @@ export function Portfolio() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-6">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-6">
           <p className="max-w-[48ch] text-muted">Operations, numbers and photographs for every business, on one page.</p>
           <a
             href="/businesses/"
@@ -107,12 +111,13 @@ export function Portfolio() {
 
 // A stage's picture, or its figure set large on navy where the stage has no photograph.
 function StageThumb({ st, big, className = '' }) {
-  if (st.img) return <img src={st.img} alt={big ? st.alt : ''} loading="lazy" referrerPolicy="no-referrer" className={`rounded-lg object-cover xl:rounded-none ${className}`} />
+  // The panel (xl) and the row picture (below xl) never show together, so both carry the alt text.
+  if (st.img) return <img src={st.img} alt={st.alt} loading="lazy" referrerPolicy="no-referrer" className={`rounded-xl object-cover sm:rounded-lg xl:rounded-none ${className}`} />
   return (
-    <div aria-hidden={!big} className={`grid place-items-center rounded-lg bg-accent text-on-accent xl:rounded-none ${className}`}>
+    <div aria-hidden={!big} className={`grid place-items-center rounded-xl bg-accent text-on-accent sm:rounded-lg xl:rounded-none ${className}`}>
       {big
         ? <div className="text-center"><div className="num text-6xl font-medium tracking-tighter">{st.figure}</div><div className="mt-3 opacity-70">{st.unit}</div></div>
-        : <span className="num text-[10px] font-medium">{st.figure}</span>}
+        : <div className="pb-6 text-center sm:pb-0"><div className="num text-4xl font-medium tracking-tighter sm:text-xl lg:text-2xl">{st.figure}</div><div className="mt-1 text-sm opacity-70 sm:text-xs">{st.unit}</div></div>}
     </div>
   )
 }

@@ -177,6 +177,8 @@ export function Nav() {
 }
 
 const SLIDE_MS = 6500
+// Portrait screens (phones, upright tablets) get a slide's imgTall when it has one.
+const TALL = '(max-aspect-ratio: 1/1)', WIDE = '(min-aspect-ratio: 1/1)'
 // Same rule as Photo in ui.jsx: stock stand-ins are labelled so they are never mistaken for Group assets.
 
 // Rotating photo backdrop (crossfade + slow Ken Burns zoom), word-by-word headline reveal,
@@ -190,6 +192,7 @@ export function Hero() {
   const textY = useTransform(scrollYProgress, [0, 1], ['0%', '-18%'])
   const fade = useTransform(scrollYProgress, [0, 0.55], [1, 0])
   const slides = hero.slides
+  const next = slides[(i + 1) % slides.length]
 
   useEffect(() => {
     const t = setTimeout(() => setI((n) => (n + 1) % slides.length), SLIDE_MS)
@@ -212,18 +215,25 @@ export function Hero() {
     >
       <motion.div style={{ y: bgY }} className="absolute inset-0">
         <AnimatePresence initial={false}>
-          <motion.img
-            key={i} draggable={false}
-            src={slides[i].img} alt={slides[i].alt} referrerPolicy="no-referrer" fetchPriority={i === 0 ? 'high' : undefined}
-            className={`absolute inset-0 h-full w-full object-cover ${i === 4 ? 'object-[center_58%]' : 'object-center'}`}
+          <motion.picture
+            key={i}
+            className="absolute inset-0"
             initial={{ opacity: 0, scale: 1.14 }}
             animate={{ opacity: 1, scale: 1.02 }}
             exit={{ opacity: 0 }}
             transition={{ opacity: { duration: 1.4, ease }, scale: { duration: SLIDE_MS / 1000 + 1.4, ease: 'linear' } }}
-          />
+          >
+            {slides[i].imgTall && <source media={TALL} srcSet={slides[i].imgTall} />}
+            <img
+              draggable={false}
+              src={slides[i].img} alt={slides[i].alt} referrerPolicy="no-referrer" fetchPriority={i === 0 ? 'high' : undefined}
+              className="h-full w-full object-cover object-center"
+            />
+          </motion.picture>
         </AnimatePresence>
         {/* Preload the next slide so the crossfade never shows a blank frame. */}
-        <link rel="preload" as="image" href={slides[(i + 1) % slides.length].img} />
+        {next.imgTall && <link rel="preload" as="image" href={next.imgTall} media={TALL} />}
+        <link rel="preload" as="image" href={next.img} media={next.imgTall ? WIDE : undefined} />
       </motion.div>
       <div className="absolute inset-0 bg-gradient-to-t from-[#0e0f11]/90 via-[#0e0f11]/40 to-transparent" />
       <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#0e0f11]/60 to-transparent" />

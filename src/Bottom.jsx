@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { motion, useScroll, useTransform, useInView } from 'motion/react'
-import { ArrowUpRight } from '@phosphor-icons/react'
+import { motion, useInView } from 'motion/react'
+import { ArrowRight, ArrowUpRight, MapPin } from '@phosphor-icons/react'
 import { financials, growth, foundation, structure, closing, contact, ease } from './data'
 import { Reveal, Photo, Stat, CountUp, Section, Head } from './ui'
 
@@ -153,43 +153,101 @@ function CompanySplit() {
   )
 }
 
-// Growth roadmap: initiatives from the profile with their stated status. The spine draws itself as you scroll.
+// Growth pipeline: each initiative sits on a four-step maturity track (Planned to Active), most mature first.
+// Hovering or focusing a card lights its step in the key; each card's track fills once in view.
+const maturity = ['Planned', 'In development', 'Project', 'Active']
+
 export function Growth() {
-  const ref = useRef(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 75%', 'end 60%'] })
-  const draw = useTransform(scrollYProgress, [0, 1], [0, 1])
+  const [on, setOn] = useState(null)
+  const items = [...growth.items].sort((a, b) => maturity.indexOf(b.status) - maturity.indexOf(a.status))
 
   return (
     <section id="growth" className="bg-surface py-20 md:py-28">
-      <div className="mx-auto grid max-w-[1320px] gap-14 px-4 md:px-8 lg:grid-cols-[5fr_7fr] lg:gap-20">
-        <div className="lg:sticky lg:top-28 lg:self-start">
+      <div className="mx-auto grid max-w-[1320px] gap-14 px-4 md:px-8 xl:grid-cols-[5fr_7fr] xl:gap-20">
+        <div className="xl:sticky xl:top-28 xl:self-start">
           <Head eyebrow="Growth strategy" title={growth.title} text={growth.text} />
-          <Reveal delay={0.1} className="mt-12">
-            <div className="text-sm font-medium">{growth.reachTitle}</div>
-            <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-line pt-6 sm:grid-cols-4 lg:grid-cols-2">
-              {growth.reach.map((r) => <Stat key={r.label} value={r.value} label={r.label} />)}
+          <Reveal delay={0.1} className="mt-12 rounded-xl border border-line bg-bg p-6 md:p-8">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <MapPin size={18} weight="duotone" className="text-accent" />
+              {growth.reachTitle}
             </div>
+            <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4 xl:grid-cols-2">
+              {growth.reach.map((r) => (
+                <div key={r.label}>
+                  <dt className="sr-only">{r.label}</dt>
+                  <dd className="num text-2xl font-medium tracking-tight md:text-3xl">{r.value}</dd>
+                  <dd className="mt-1 text-sm text-muted">{r.label}</dd>
+                </div>
+              ))}
+            </dl>
           </Reveal>
         </div>
 
-        <ol ref={ref} className="relative space-y-4 pl-7 md:pl-10">
-          <span className="absolute bottom-2 left-[7px] top-2 w-px bg-line md:left-[9px]" aria-hidden />
-          <motion.span style={{ scaleY: draw }} className="absolute bottom-2 left-[7px] top-2 w-px origin-top bg-accent md:left-[9px]" aria-hidden />
-          {growth.items.map((g, i) => (
-            <Reveal as="li" key={g.title} delay={i * 0.05} className="relative">
-              <span className="absolute -left-7 top-8 grid size-4 place-items-center rounded-full border-2 border-accent bg-surface md:-left-10 md:size-5" aria-hidden />
-              <a href={`/businesses/#${g.id}`} className="group block rounded-xl bg-bg p-6 transition-shadow duration-500 hover:shadow-[0_18px_40px_-22px_rgba(32,57,106,0.35)] md:p-9">
-                <div className="flex flex-wrap items-center gap-3 text-sm">
-                  <span className="rounded-full bg-accent px-3 py-0.5 text-on-accent">{g.status}</span>
-                  <span className="text-muted">{g.area}</span>
-                  <ArrowUpRight size={16} className="ml-auto text-muted opacity-0 transition duration-300 group-hover:opacity-100" />
-                </div>
-                <div className="mt-5 text-xl font-medium tracking-tight sm:text-2xl">{g.title}</div>
-                <p className="mt-2 max-w-[52ch] leading-relaxed text-muted">{g.text}</p>
-              </a>
-            </Reveal>
-          ))}
-        </ol>
+        <div>
+          {/* Key: the four steps every card's track is measured against; the hovered card's step lights up. */}
+          <Reveal>
+            <div className="font-medium">Growth pipeline</div>
+            <p className="mt-1 text-sm text-muted">Each initiative is marked by how far it has come.</p>
+            <ol className="mt-5 grid grid-cols-2 gap-2 text-sm sm:flex sm:flex-wrap sm:items-center sm:gap-x-2 sm:gap-y-2.5">
+              {maturity.map((m, i) => (
+                <li key={m} className="flex items-center gap-2">
+                  <span className={`inline-flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3.5 transition-colors duration-300 ${on === m ? 'bg-accent text-on-accent' : 'bg-accent/[0.07]'}`}>
+                    <span className={`num grid size-5 place-items-center rounded-full text-xs transition-colors duration-300 ${on === m ? 'bg-white/20' : 'bg-accent text-on-accent'}`}>{i + 1}</span>
+                    {m}
+                  </span>
+                  {i < maturity.length - 1 && <ArrowRight size={14} className="hidden text-muted sm:block" aria-hidden />}
+                </li>
+              ))}
+            </ol>
+          </Reveal>
+
+          <Reveal delay={0.1} className="mt-8">
+            <ul className="grid gap-4 md:grid-cols-2">
+              {items.map((g) => {
+                const step = maturity.indexOf(g.status)
+                return (
+                  <li key={g.title}>
+                    <a
+                      href={`/businesses/#${g.id}`}
+                      onMouseEnter={() => setOn(g.status)} onMouseLeave={() => setOn(null)}
+                      onFocus={() => setOn(g.status)} onBlur={() => setOn(null)}
+                      className="group flex h-full flex-col rounded-xl border border-line bg-bg p-6 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-[0_14px_30px_-18px_rgba(32,57,106,0.45)] focus-visible:-translate-y-0.5 active:translate-y-0 md:p-7"
+                    >
+                      <span className="flex items-center justify-between gap-3 text-sm">
+                        <span className="text-muted">{g.area}</span>
+                        <ArrowUpRight size={18} className="shrink-0 text-muted transition-[transform,color] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
+                      </span>
+                      <span className="mt-4 text-xl font-medium leading-snug tracking-tight">
+                        <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat transition-[background-size] duration-500 group-hover:bg-[length:100%_1px]">{g.title}</span>
+                      </span>
+                      <span className="mt-2 leading-relaxed text-muted">{g.text}</span>
+
+                      <span className="mt-auto pt-6">
+                        <span className="flex items-center justify-between text-sm">
+                          <span className="font-medium text-accent">{g.status}</span>
+                          <span className="num text-muted">Stage {step + 1} of {maturity.length}</span>
+                        </span>
+                        <span className="mt-2.5 grid grid-cols-4 gap-1" aria-hidden>
+                          {maturity.map((m, i) => (
+                            <span key={m} className="h-1.5 overflow-hidden rounded-full bg-accent/10">
+                              {i <= step && (
+                                <motion.span
+                                  className="block h-full origin-left rounded-full bg-accent"
+                                  initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }}
+                                  transition={{ duration: 0.45, delay: 0.4 + i * 0.18, ease }}
+                                />
+                              )}
+                            </span>
+                          ))}
+                        </span>
+                      </span>
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          </Reveal>
+        </div>
       </div>
     </section>
   )

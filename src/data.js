@@ -1,4 +1,6 @@
 import saltImg from '../assets/salt.avif'
+import navratriWide from '../assets/navratri-wide.jpg'
+import navratriTall from '../assets/navratri-tall.jpg'
 // Single source of truth for every word and number on the site.
 // Source: "YASHVI GROUP OF COMPANIES Profile.docx" (cross-checked line by line, 2026-11-28).
 // Rule: only facts stated in the profile. Derived figures (CAGR, shares, sums) are computed in components from the numbers below.
@@ -40,6 +42,7 @@ export const financials = {
 export const hero = {
   title: 'Building businesses. Creating value.',
   sub: 'From coal and salt to concrete, live events and community: eleven businesses, one group, built in Surat. FY 2025-26 turnover ₹53.83 B.',
+  // imgTall: optional portrait version, shown on portrait screens (phones).
   // Rotating backdrop in story order: Source > Build > Experience > Impact, core revenue first. stat: one proof point per slide.
   // TODO: replace the three stock() slides with real drone shots of coal port, salt works and an RMC plant (IMAGE_ASSETS.md #8).
   slides: [
@@ -47,7 +50,7 @@ export const hero = {
     { img: stock('photo-1523848309072-c199db53f137', 2400), label: 'Coal', stat: '28M+ MT handled a year', alt: 'Excavators and haul trucks working in an open-pit coal mine', id: 'coal' },
     { img: saltImg, label: 'Industrial Salt', stat: 'Approx. 9,500 acres of salt works', alt: 'A white salt heap beside salt evaporation ponds', id: 'salt' },
     { img: stock('photo-1466803136990-7c174b34ff32', 2400), label: 'RMC and Infrastructure', stat: '07 RMC batching plants', alt: 'Aerial view of a large construction site', id: 'rmc' },
-    { img: drive('173yXNPhIoJg4nMTMOGHmkctwVroyG50-', 2400), label: 'Yashvi Navratri', stat: '9,75,000+ audience reach', alt: 'Yashvi Navratri stage, flagship event of Yashvi Entertainments', id: 'entertainment' },
+    { img: navratriWide, imgTall: navratriTall, label: 'Yashvi Navratri', stat: '9,75,000+ audience reach', alt: 'Singers and performers on stage at Yashvi Navratri, flagship event of Yashvi Entertainments', id: 'entertainment' },
   ],
 }
 
@@ -338,7 +341,7 @@ export const growth = {
   reachTitle: 'Where we operate',
   reach: [
     { value: 'Surat', label: 'Headquarters, Gujarat' },
-    { value: 'West Coast', label: 'Of India, geographic presence' },
+    { value: 'West Coast', label: 'Geographic presence in India' },
     { value: '14', label: 'Major ports served' },
     { value: '04', label: 'Sourcing countries for coal' },
   ],
