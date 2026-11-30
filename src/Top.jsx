@@ -5,11 +5,17 @@ import { ArrowDown, ArrowLeft, ArrowRight, List, X } from '@phosphor-icons/react
 import { logo, hero, highlights, financials, founder, journey, ease } from './data'
 import { Reveal, Photo, Stat, CountUp, Section, Head } from './ui'
 
+// Off the overview page (on /businesses/) section links go back to "/#id"; a link whose target is on
+// this page scrolls to it, any other navigates normally.
+const home = !location.pathname.startsWith('/businesses')
+const hrefOf = (id, to) => to ?? `${home ? '' : '/'}#${id}`
+
 // Nav follows the group's growth story: overview, numbers, portfolio, growth, people, impact.
 const links = [
   ['Overview', 'overview'],
   ['Financials', 'financials'],
   ['Portfolio', 'portfolio'],
+  ['Businesses', 'businesses', '/businesses/'],
   ['Growth', 'growth'],
   ['Leadership', 'leadership'],
   ['Impact', 'foundation'],
@@ -28,8 +34,9 @@ function go(id) {
 }
 
 const onNav = (id, after) => (e) => {
-  e.preventDefault()
   after?.()
+  if (!document.getElementById(id)) return
+  e.preventDefault()
   go(id)
 }
 
@@ -59,14 +66,20 @@ export function Nav() {
     if ((y > 40) !== solid) setSolid(y > 40)
   })
 
+  // Arriving from the other page with a #section: the browser looked for it before React rendered it.
   useEffect(() => {
-    const alias = { ventures: 'portfolio', top: null }
+    const id = decodeURIComponent(location.hash.slice(1))
+    if (id) requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView())
+  }, [])
+
+  useEffect(() => {
+    const alias = { top: null }
     const io = new IntersectionObserver(
-      // Venture chapters count as Portfolio; the hero clears the pill.
+      // The hero clears the pill.
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id in alias ? alias[e.target.id] : e.target.id)),
       { rootMargin: '-45% 0px -50% 0px' },
     )
-      ;[...links.map(([, id]) => id), 'ventures', 'top'].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el) })
+      ;[...links.map(([, id]) => id), 'top'].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el) })
     return () => io.disconnect()
   }, [])
 
@@ -82,7 +95,7 @@ export function Nav() {
         }`}
     >
       <nav className="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between px-4 md:px-8">
-        <a href="#top" onClick={onNav('top', () => setOpen(false))} aria-label="Yashvi Group home" className="flex items-center gap-3">
+        <a href={home ? '#top' : '/'} onClick={onNav('top', () => setOpen(false))} aria-label="Yashvi Group home" className="flex items-center gap-3">
           <Mark light={light} />
           <span className={`leading-tight transition-colors duration-500 ${light ? 'text-[#f4f4f2]' : 'text-ink'}`}>
             <span className="block text-[17px] font-semibold tracking-tight">Yashvi Group</span>
@@ -94,7 +107,7 @@ export function Nav() {
           onMouseLeave={() => setHover(null)}
           className={`hidden items-center gap-0.5 rounded-full p-1 text-sm transition-colors duration-500 lg:flex ${light ? 'bg-white/10 backdrop-blur-md' : 'bg-surface'}`}
         >
-          {links.map(([label, id]) => (
+          {links.map(([label, id, to]) => (
             <li key={id} className="relative">
               {pill === id && (
                 <motion.span
@@ -104,7 +117,7 @@ export function Nav() {
                 />
               )}
               <a
-                href={`#${id}`}
+                href={hrefOf(id, to)}
                 onClick={onNav(id)}
                 onMouseEnter={() => setHover(id)}
                 className={`relative block rounded-full px-3.5 py-2 transition-colors ${light ? 'text-[#f4f4f2]/85 hover:text-[#f4f4f2]' : pill === id ? 'text-ink' : 'text-muted hover:text-ink'
@@ -148,9 +161,9 @@ export function Nav() {
             className="overflow-hidden border-t border-line bg-bg lg:hidden"
           >
             <ul className="px-4 py-4">
-              {[...links, ['Contact us', 'contact']].map(([label, id], i) => (
+              {[...links, ['Contact us', 'contact']].map(([label, id, to], i) => (
                 <motion.li key={id} initial={{ x: -16, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.05 + i * 0.05, ease }}>
-                  <a href={`#${id}`} onClick={onNav(id, () => setOpen(false))} className="block border-b border-line py-4 text-2xl font-medium tracking-tight last:border-0">
+                  <a href={hrefOf(id, to)} onClick={onNav(id, () => setOpen(false))} className="block border-b border-line py-4 text-2xl font-medium tracking-tight last:border-0">
                     {label}
                   </a>
                 </motion.li>
@@ -202,7 +215,7 @@ export function Hero() {
           <motion.img
             key={i} draggable={false}
             src={slides[i].img} alt={slides[i].alt} referrerPolicy="no-referrer" fetchPriority={i === 0 ? 'high' : undefined}
-            className={`absolute inset-0 h-full w-full object-cover ${i === 4 ? 'object-[center_65%]' : 'object-center'}`}
+            className={`absolute inset-0 h-full w-full object-cover ${i === 4 ? 'object-[center_58%]' : 'object-center'}`}
             initial={{ opacity: 0, scale: 1.14 }}
             animate={{ opacity: 1, scale: 1.02 }}
             exit={{ opacity: 0 }}

@@ -76,14 +76,9 @@ function CompanySplit() {
   const core = list.filter((c) => ['Coal', 'Industrial Salt'].includes(c.business)).reduce((s, c) => s + c.value, 0)
   const active = on === null ? null : list[on]
   // shortcut: slices keep a 0.6% floor so the 0.4% company stays visible; the list carries the exact share.
-  let start = 0
-  const arcs = list.map((c) => {
-    const len = Math.max(share(c.value), 0.6)
-    const arc = { len, start }
-    start += len
-    return arc
-  })
-  const scale = 100 / start
+  const lens = list.map((c) => Math.max(share(c.value), 0.6))
+  const arcs = lens.map((len, i) => ({ len, start: lens.slice(0, i).reduce((s, l) => s + l, 0) }))
+  const scale = 100 / lens.reduce((s, l) => s + l, 0)
   const gap = 0.5
 
   return (
@@ -184,7 +179,7 @@ export function Growth() {
           {growth.items.map((g, i) => (
             <Reveal as="li" key={g.title} delay={i * 0.05} className="relative">
               <span className="absolute -left-7 top-8 grid size-4 place-items-center rounded-full border-2 border-accent bg-surface md:-left-10 md:size-5" aria-hidden />
-              <a href={`#${g.id}`} className="group block rounded-xl bg-bg p-6 transition-shadow duration-500 hover:shadow-[0_18px_40px_-22px_rgba(32,57,106,0.35)] md:p-9">
+              <a href={`/businesses/#${g.id}`} className="group block rounded-xl bg-bg p-6 transition-shadow duration-500 hover:shadow-[0_18px_40px_-22px_rgba(32,57,106,0.35)] md:p-9">
                 <div className="flex flex-wrap items-center gap-3 text-sm">
                   <span className="rounded-full bg-accent px-3 py-0.5 text-on-accent">{g.status}</span>
                   <span className="text-muted">{g.area}</span>
