@@ -34,12 +34,12 @@ const onNav = (id, after) => (e) => {
 }
 
 // Y mark cropped out of the Drive logo PNG (the file has wide transparent padding).
-function Mark() {
+function Mark({ light }) {
   return (
     <span className="relative block h-9 overflow-hidden" style={{ aspectRatio: '980 / 940' }}>
       <img
         src={logo} alt="" referrerPolicy="no-referrer"
-        className="absolute max-w-none"
+        className={`absolute max-w-none transition-[filter] duration-500 ${light ? 'brightness-0 invert' : ''}`}
         style={{ width: '275.1%', left: '-86.73%', top: '-31.6%' }}
       />
     </span>
@@ -83,7 +83,7 @@ export function Nav() {
     >
       <nav className="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between px-4 md:px-8">
         <a href="#top" onClick={onNav('top', () => setOpen(false))} aria-label="Yashvi Group home" className="flex items-center gap-3">
-          <Mark />
+          <Mark light={light} />
           <span className={`leading-tight transition-colors duration-500 ${light ? 'text-[#f4f4f2]' : 'text-ink'}`}>
             <span className="block text-[17px] font-semibold tracking-tight">Yashvi Group</span>
             <span className={`block text-[11px] tracking-wide ${light ? 'text-[#f4f4f2]/70' : 'text-muted'}`}>of Companies</span>
