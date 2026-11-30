@@ -1,60 +1,119 @@
+import { useState } from 'react'
 import { motion } from 'motion/react'
 import { ArrowRight, ArrowUpRight, Confetti, MicrophoneStage, Ticket, Handshake, Megaphone } from '@phosphor-icons/react'
 import { portfolio, financials, pillars, coal, salt, rmc, realestate, umbrella, ease } from './data'
 import { Reveal, Photo, Stat, CountUp, Section, Head } from './ui'
 
-// Group Portfolio at a Glance: every sector on one screen, each tile jumping to its chapter, then the ecosystem flow.
+// Group portfolio as the seven-stage ecosystem: each stage lists its sectors (linked to their chapters), and
+// on desktop a sticky picture follows the stage under the pointer or keyboard focus.
 export function Portfolio() {
+  const [on, setOn] = useState(0)
   const coalSalt = financials.byCompany.filter((c) => ['Coal', 'Industrial Salt'].includes(c.business)).reduce((s, c) => s + c.value, 0)
   const metric = (m) => (m === 'coalSalt' ? `₹${coalSalt.toFixed(2)} B FY 2025-26 turnover, coal and salt companies` : m)
+  const sector = Object.fromEntries(portfolio.sectors.map((s) => [s.id, s]))
+  const stages = portfolio.stages
+  // Business chapters live on /businesses/; anything else (the foundation) is on this page.
+  const chapters = new Set(pillars.flatMap((p) => p.ventures.map((v) => v.id)))
 
   return (
     <section id="portfolio" className="bg-surface py-20 md:py-28">
       <div className="mx-auto max-w-[1320px] px-4 md:px-8">
-        <Head title={portfolio.title} text={portfolio.text} />
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+          <Head title={portfolio.title} text={portfolio.text} />
+          <div className="num flex gap-8 text-sm text-muted">
+            <span><span className="block text-3xl font-medium text-ink">{String(stages.length).padStart(2, '0')}</span>stages</span>
+            <span><span className="block text-3xl font-medium text-ink">{portfolio.sectors.length}</span>sectors</span>
+          </div>
+        </div>
 
-        <ul className="mt-14 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {portfolio.sectors.map((s, i) => (
-            <motion.li
-              key={s.sector}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.7, delay: (i % 4) * 0.06, ease }}
-              // 10 sectors in a 4-column grid: the first and last tiles span two columns so every row is full.
-              className={i === 0 || i === portfolio.sectors.length - 1 ? 'sm:col-span-2' : ''}
-            >
-              <a
-                href={`#${s.id}`}
-                className={`group flex h-full flex-col rounded-xl p-6 transition-shadow duration-500 hover:shadow-[0_18px_40px_-20px_rgba(32,57,106,0.35)] ${
-                  i === 0 ? 'bg-accent text-on-accent lg:p-10' : 'bg-bg'
-                }`}
+        <div className="mt-14 grid gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] xl:gap-16">
+          <ol className="border-b border-line">
+            {stages.map((st, i) => (
+              <li
+                key={st.verb}
+                onMouseEnter={() => setOn(i)}
+                onFocus={() => setOn(i)}
+                className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 gap-y-5 border-t border-line py-7 sm:grid-cols-[3rem_minmax(0,11rem)_minmax(0,1fr)] sm:gap-x-6 xl:grid-cols-[3rem_minmax(0,10rem)_minmax(0,1fr)]"
               >
-                <div className="flex items-start justify-between gap-4">
-                  <div className={`text-sm ${i === 0 ? 'opacity-80' : 'text-muted'}`}>{s.interests}</div>
-                  <ArrowUpRight size={18} className="shrink-0 opacity-50 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
+                {/* The live stage's rule draws across the top border. */}
+                <span aria-hidden className={`absolute inset-x-0 -top-px h-px origin-left bg-accent transition-transform duration-700 ease-out ${on === i ? 'scale-x-100' : 'scale-x-0'}`} />
+                <span className={`num pt-1 text-sm transition-colors duration-300 ${on === i ? 'text-accent' : 'text-muted'}`}>{String(i + 1).padStart(2, '0')}</span>
+                <div className="flex items-start justify-between gap-4 sm:block">
+                  <h3 className="text-xl font-medium leading-tight tracking-tight md:text-2xl">{st.verb}</h3>
+                  <StageThumb st={st} className="size-14 shrink-0 sm:mt-4 sm:size-20 xl:hidden" />
                 </div>
-                <div className={`mt-auto pt-10 font-medium tracking-tight ${i === 0 ? 'text-3xl md:text-4xl' : 'text-lg'}`}>{s.sector}</div>
-                <div className={`num mt-2 text-sm ${i === 0 ? 'opacity-90' : 'text-accent'}`}>{metric(s.metric)}</div>
-              </a>
-            </motion.li>
-          ))}
-        </ul>
 
-        {/* The Yashvi business ecosystem, as the profile describes it. */}
-        <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
-          {portfolio.flow.map((e, i) => (
-            <Reveal as="li" key={e.verb} delay={i * 0.06} className={`relative rounded-xl border border-line bg-bg p-5 ${i === portfolio.flow.length - 1 ? 'sm:col-span-2 xl:col-span-1' : ''}`}>
-              <div className="font-medium">{e.verb}</div>
-              <div className="mt-1.5 text-sm text-muted">{e.items}</div>
-              {i < portfolio.flow.length - 1 && (
-                <ArrowRight size={14} className="absolute -right-[11px] top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-surface text-accent xl:block" />
-              )}
-            </Reveal>
-          ))}
-        </ol>
+                <ul className={`col-span-2 grid gap-3 sm:col-span-1 sm:col-start-3 sm:row-start-1 ${st.sectors.length > 1 ? 'md:grid-cols-2' : ''}`}>
+                  {st.sectors.map((id) => {
+                    const s = sector[id]
+                    return (
+                      <li key={id}>
+                        <a
+                          href={chapters.has(id) ? `/businesses/#${id}` : `#${id}`}
+                          className="group flex h-full flex-col rounded-xl border border-line bg-bg p-4 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-[0_14px_30px_-18px_rgba(32,57,106,0.45)] focus-visible:-translate-y-0.5 active:translate-y-0"
+                        >
+                          <span className="flex items-start justify-between gap-3">
+                            <span className="font-medium">{s.sector}</span>
+                            <ArrowUpRight size={16} className="mt-0.5 shrink-0 text-muted transition-[transform,color] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
+                          </span>
+                          <span className="mt-1 text-sm text-muted">{s.interests}</span>
+                          <span className="num mt-auto pt-4 text-sm text-accent">
+                            <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat transition-[background-size] duration-500 group-hover:bg-[length:100%_1px]">{metric(s.metric)}</span>
+                          </span>
+                        </a>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </li>
+            ))}
+          </ol>
+
+          {/* Desktop: one picture per stage, cross-fading to the live stage. */}
+          <div className="hidden xl:block">
+            <div className="sticky top-28 aspect-[4/5] overflow-hidden rounded-xl bg-accent">
+              {stages.map((st, i) => (
+                <div
+                  key={st.verb}
+                  aria-hidden={on !== i}
+                  className={`absolute inset-0 transition-[opacity,transform] duration-700 ease-out ${on === i ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0'}`}
+                >
+                  <StageThumb st={st} big className="size-full" />
+                </div>
+              ))}
+              <div className="num absolute bottom-5 left-5 flex gap-1.5" aria-hidden>
+                {stages.map((st, i) => (
+                  <span key={st.verb} className={`h-1 rounded-full bg-white transition-all duration-500 ${on === i ? 'w-6 opacity-100' : 'w-1.5 opacity-50'}`} />
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-6">
+          <p className="max-w-[48ch] text-muted">Operations, numbers and photographs for every business, on one page.</p>
+          <a
+            href="/businesses/"
+            className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-6 py-3 text-[15px] font-medium text-on-accent transition-transform duration-300 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
+          >
+            Explore all businesses
+            <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
+          </a>
+        </div>
       </div>
     </section>
+  )
+}
+
+// A stage's picture, or its figure set large on navy where the stage has no photograph.
+function StageThumb({ st, big, className = '' }) {
+  if (st.img) return <img src={st.img} alt={big ? st.alt : ''} loading="lazy" referrerPolicy="no-referrer" className={`rounded-lg object-cover xl:rounded-none ${className}`} />
+  return (
+    <div aria-hidden={!big} className={`grid place-items-center rounded-lg bg-accent text-on-accent xl:rounded-none ${className}`}>
+      {big
+        ? <div className="text-center"><div className="num text-6xl font-medium tracking-tighter">{st.figure}</div><div className="mt-3 opacity-70">{st.unit}</div></div>
+        : <span className="num text-[10px] font-medium">{st.figure}</span>}
+    </div>
   )
 }
 
@@ -174,7 +233,7 @@ function Venture({ v }) {
   }
 
   return (
-    <Section id={v.id} className="mt-12 md:mt-16">
+    <Section id={v.id} className="mt-12 scroll-mt-20 md:mt-16">
       {body}
       {v.gallery && (
         <div className={`mt-4 grid gap-4 ${v.gallery.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>

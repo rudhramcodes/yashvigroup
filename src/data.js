@@ -102,17 +102,20 @@ export const portfolio = {
     { sector: 'Digital Media', interests: 'Yashvi Voice, Yashvi News', metric: '5,20,134 Yashvi Voice followers', id: 'media' },
     { sector: 'Social Impact', interests: 'Yashvi Foundation', metric: '8,78,690+ meals and prasadam served', id: 'foundation' },
   ],
-  flow: [
-    { verb: 'Source', items: 'Coal, Salt' },
-    { verb: 'Build', items: 'RMC, Construction, Real Estate' },
-    { verb: 'Nourish and enable', items: 'Dairy, Organic Foods, Fitness' },
-    { verb: 'Work and host', items: 'Regus, Hospitality' },
-    { verb: 'Experience', items: 'Entertainment' },
-    { verb: 'Connect', items: 'Voice, News' },
-    { verb: 'Impact', items: 'Yashvi Foundation' },
+  // The seven stages of the Yashvi ecosystem, each holding its sectors (ids above) and one picture for the stage.
+  // img null: the stage shows its figure set large instead of a photograph.
+  stages: [
+    { verb: 'Source', sectors: ['coal'], img: stock('photo-1697982888831-d6d34a40a3df', 900), alt: 'Bulk cargo port with cranes' },
+    { verb: 'Build', sectors: ['rmc', 'realestate'], img: stock('photo-1527410651988-c2f385ccd3f7', 900), alt: 'Concrete mixer truck at a construction site' },
+    { verb: 'Nourish and enable', sectors: ['dairy', 'kratos'], img: drive('1D2MCFJ8J5S6t7Xvrx4YCXPU0r7TVFnQN', 900), alt: 'Kratos Lifestyle Club facility' },
+    { verb: 'Work and host', sectors: ['regus', 'hotel'], img: stock('photo-1621293954908-907159247fc8', 900), alt: 'Modern hotel lobby' },
+    { verb: 'Experience', sectors: ['entertainment'], img: drive('196EaIW-Xlzk_0jQQZ9abx6mIuQuLFk3k', 900), alt: 'Performer on stage at Yashvi Navratri' },
+    { verb: 'Connect', sectors: ['media'], img: null, figure: '5,20,134', unit: 'followers' },
+    { verb: 'Impact', sectors: ['foundation'], img: drive('1zGLp8cySBaKVVUFNSrYy7_AFy-qi53mj', 900), alt: 'Yashvi Foundation education initiative' },
   ],
 }
 
+// tab: short label for the sector bar on /businesses (defaults to name).
 // layout: 'full' | 'split' | 'split-r' | 'bento' | 'media'. extra: optional custom block rendered in Ventures.jsx.
 // revenue: FY 2025-26 turnover of the operating entity, only where the profile reports it for that entity alone.
 export const pillars = [
@@ -151,7 +154,7 @@ export const pillars = [
     verb: 'Build',
     ventures: [
       {
-        id: 'rmc', name: 'RMC and Infrastructure', entity: 'Yashvi Greeneco LLP', layout: 'split-r', extra: 'rmc', revenue: '₹0.53 B',
+        id: 'rmc', tab: 'RMC', name: 'RMC and Infrastructure', entity: 'Yashvi Greeneco LLP', layout: 'split-r', extra: 'rmc', revenue: '₹0.53 B',
         title: 'Building the foundations of growth.',
         text: 'Ready-Mix Concrete, construction materials and infrastructure solutions for residential, commercial, high-rise and large-scale infrastructure projects.',
         img: stock('photo-1527410651988-c2f385ccd3f7', 1400),
@@ -163,7 +166,7 @@ export const pillars = [
         ],
       },
       {
-        id: 'realestate', name: 'Commercial Real Estate', entity: 'Yashvi Group', layout: 'bento', extra: 'realestate',
+        id: 'realestate', tab: 'Real Estate', name: 'Commercial Real Estate', entity: 'Yashvi Group', layout: 'bento', extra: 'realestate',
         title: 'Creating strategic commercial destinations.',
         text: 'Premium commercial spaces leased to established national and international brands, with a focus on strategic locations, retail visibility, business accessibility and long-term associations.',
         img: stock('photo-1637666495020-0740caec198a'),
@@ -176,7 +179,7 @@ export const pillars = [
     verb: 'Nourish and enable',
     ventures: [
       {
-        id: 'dairy', name: 'Dairy and Organic Foods', entity: 'Yashvi Organics Pvt. Ltd.', layout: 'split', status: 'In development',
+        id: 'dairy', tab: 'Dairy', name: 'Dairy and Organic Foods', entity: 'Yashvi Organics Pvt. Ltd.', layout: 'split', status: 'In development',
         title: 'A future growth vertical.',
         text: 'A planned technology-driven dairy ecosystem with scientific cattle management and quality-controlled processing. It has not yet commenced commercial operations.',
         img: stock('photo-1572171945655-5f9393600cb3', 1400),
@@ -186,7 +189,7 @@ export const pillars = [
         stats: [],
       },
       {
-        id: 'kratos', name: 'Kratos Lifestyle Club', entity: 'Kratos Lifestyle', layout: 'bento', revenue: '₹0.19 B',
+        id: 'kratos', tab: 'Kratos', name: 'Kratos Lifestyle Club', entity: 'Kratos Lifestyle', layout: 'bento', revenue: '₹0.19 B',
         title: 'Fitness. Wellness. Community.',
         text: 'Modern fitness infrastructure, advanced equipment and a motivating environment, built for healthier, more active lifestyles.',
         img: drive('1D2MCFJ8J5S6t7Xvrx4YCXPU0r7TVFnQN'),
@@ -209,7 +212,7 @@ export const pillars = [
     verb: 'Work and host',
     ventures: [
       {
-        id: 'regus', name: 'Regus Workspaces', entity: 'In association with Regus', layout: 'split-r',
+        id: 'regus', tab: 'Regus', name: 'Regus Workspaces', entity: 'In association with Regus', layout: 'split-r',
         title: 'Enabling the modern workplace.',
         text: 'Regus’s co-working infrastructure with Yashvi Group’s vision, offering premium facilities, flexible workspaces, professional infrastructure and business connectivity.',
         img: stock('photo-1527192491265-7e15c55b1ed2', 1400),
@@ -222,7 +225,7 @@ export const pillars = [
         ],
       },
       {
-        id: 'hotel', name: 'Holiday Inn Express, Surat', entity: 'Under the IHG Hotels & Resorts umbrella', layout: 'full', status: 'Project',
+        id: 'hotel', tab: 'Holiday Inn Express', name: 'Holiday Inn Express, Surat', entity: 'Under the IHG Hotels & Resorts umbrella', layout: 'full', status: 'Project',
         title: 'Bringing global hospitality to Surat.',
         text: 'A 110-room hotel project for business and leisure travellers, contributing to Surat’s evolving stature as a business and commercial destination.',
         img: stock('photo-1621293954908-907159247fc8', 2000),
@@ -241,7 +244,7 @@ export const pillars = [
     verb: 'Experience',
     ventures: [
       {
-        id: 'entertainment', name: 'Yashvi Entertainments', entity: 'Flagship IP: Yashvi Navratri', layout: 'split', extra: 'umbrella',
+        id: 'entertainment', tab: 'Entertainment', name: 'Yashvi Entertainments', entity: 'Flagship IP: Yashvi Navratri', layout: 'split', extra: 'umbrella',
         title: 'Live experiences that bring people together.',
         text: 'In three years, one of Surat’s recognised names in live entertainment: cultural festivals, celebrity concerts and signature celebrations.',
         img: drive('196EaIW-Xlzk_0jQQZ9abx6mIuQuLFk3k', 1400),
@@ -265,7 +268,7 @@ export const pillars = [
     verb: 'Connect',
     ventures: [
       {
-        id: 'media', name: 'Yashvi Voice and Yashvi News', entity: 'Digital media', layout: 'media',
+        id: 'media', tab: 'Digital Media', name: 'Yashvi Voice and Yashvi News', entity: 'Digital media', layout: 'media',
         title: 'Connecting audiences through digital media.',
         text: 'Two independent platforms: Yashvi Voice for storytelling and community, Yashvi News for timely local news across Surat and beyond.',
         img: null,
