@@ -14,18 +14,15 @@ const links = [
   ['Impact', 'foundation'],
 ]
 
-// Smooth, eased scroll to a section (offset for the fixed header). The header stays put while it runs.
-let navigating = false
+// Smooth, eased scroll to a section (offset for the fixed header).
 function go(id) {
   const el = document.getElementById(id)
   if (!el) return
   const to = id === 'top' ? 0 : el.getBoundingClientRect().top + window.scrollY - 72
-  navigating = true
   animate(window.scrollY, to, {
     duration: 1.1,
     ease,
     onUpdate: (v) => window.scrollTo({ top: v, behavior: 'instant' }),
-    onComplete: () => { navigating = false },
   })
 }
 
@@ -52,15 +49,12 @@ function Mark({ light }) {
 // The active section gets a sliding pill (shared layoutId).
 export function Nav() {
   const { scrollY, scrollYProgress } = useScroll()
-  const [hidden, setHidden] = useState(false)
   const [solid, setSolid] = useState(false)
   const [active, setActive] = useState(null)
   const [hover, setHover] = useState(null)
   const [open, setOpen] = useState(false)
 
   useMotionValueEvent(scrollY, 'change', (y) => {
-    const down = !navigating && y > 320 && y > (scrollY.getPrevious() ?? 0)
-    if (down !== hidden && !open) setHidden(down)
     if ((y > 40) !== solid) setSolid(y > 40)
   })
 
@@ -81,7 +75,7 @@ export function Nav() {
   return (
     <motion.header
       initial={{ y: -80, opacity: 0 }}
-      animate={{ y: hidden ? '-100%' : '0%', opacity: 1 }}
+      animate={{ y: '0%', opacity: 1 }}
       transition={{ duration: 0.6, ease }}
       className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,box-shadow] duration-500 ${
         light ? 'border-b border-transparent bg-transparent' : 'border-b border-line/80 bg-bg/90 shadow-[0_8px_30px_-12px_rgba(21,24,30,0.12)] backdrop-blur-xl'
@@ -171,6 +165,8 @@ export function Nav() {
 }
 
 const SLIDE_MS = 6500
+// Same rule as Photo in ui.jsx: stock stand-ins are labelled so they are never mistaken for Group assets.
+const isStock = (src) => src.includes('images.unsplash.com')
 
 // Rotating photo backdrop (crossfade + slow Ken Burns zoom), word-by-word headline reveal,
 // scroll parallax, and slide tabs whose bars fill as each photo plays.
@@ -194,7 +190,7 @@ export function Hero() {
         <AnimatePresence initial={false}>
           <motion.img
             key={i}
-            src={slides[i].img} alt={slides[i].alt} referrerPolicy="no-referrer" fetchPriority={i === 0 ? 'high' : undefined}
+            src={slides[i].img} alt={isStock(slides[i].img) ? `Representative image: ${slides[i].alt}` : slides[i].alt} referrerPolicy="no-referrer" fetchPriority={i === 0 ? 'high' : undefined}
             className="absolute inset-0 h-full w-full object-cover"
             initial={{ opacity: 0, scale: 1.14 }}
             animate={{ opacity: 1, scale: 1.02 }}
@@ -207,9 +203,14 @@ export function Hero() {
       </motion.div>
       <div className="absolute inset-0 bg-gradient-to-t from-[#0e0f11]/90 via-[#0e0f11]/40 to-transparent" />
       <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#0e0f11]/60 to-transparent" />
+      {isStock(slides[i].img) && (
+        <span className="absolute right-4 top-24 rounded-full bg-[#15181e]/55 px-3 py-1 text-[11px] text-[#f4f4f2] backdrop-blur-sm md:right-8">
+          Representative image
+        </span>
+      )}
 
       <motion.div style={{ opacity: fade, y: textY }} className="relative mx-auto w-full max-w-[1320px] px-4 pb-8 pt-32 md:px-8 md:pb-10">
-        <h1 className="max-w-[14ch] text-5xl font-medium leading-[1.05] tracking-tight text-[#f4f4f2] md:text-7xl lg:text-8xl">
+        <h1 className="max-w-[14ch] text-4xl font-medium leading-[1.05] tracking-tight text-[#f4f4f2] md:text-6xl lg:text-7xl">
           {hero.title.split(' ').map((w, n) => (
             <span key={n} className="-mb-[0.15em] inline-block overflow-hidden pb-[0.15em] align-bottom">
               <motion.span
@@ -223,11 +224,11 @@ export function Hero() {
           ))}
         </h1>
 
-        <div className="mt-8 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+        <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <motion.p
             initial={{ opacity: 0, y: 20, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 1, delay: 0.85, ease }}
-            className="max-w-[46ch] text-lg leading-relaxed text-[#f4f4f2]/80"
+            className="max-w-[46ch] text-base leading-relaxed text-[#f4f4f2]/80"
           >
             {hero.sub}
           </motion.p>
@@ -236,15 +237,19 @@ export function Hero() {
             className="flex flex-wrap gap-3"
           >
             <motion.a
-              href="#overview" onClick={onNav('overview')} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}
-              className="group inline-flex items-center gap-2 rounded-full bg-[#f4f4f2] px-6 py-3.5 text-[15px] font-medium text-[#15181e]"
+              href="#overview" onClick={onNav('overview')} whileHover={{ y: -1 }} whileTap={{ y: 1, scale: 0.985 }}
+              className="group inline-flex items-center gap-3 rounded-full bg-[#f4f4f2] py-1.5 pl-5 pr-1.5 text-sm font-medium text-[#15181e]"
             >
               Explore the group
-              <ArrowDown size={16} className="transition-transform duration-300 group-hover:translate-y-0.5" />
+              {/* Arrow swap on hover: one slides out the bottom, a twin drops in from the top. */}
+              <span className="relative grid size-7 place-items-center overflow-hidden rounded-full bg-[#15181e] text-[#f4f4f2]">
+                <ArrowDown size={14} weight="bold" className="transition-transform duration-300 ease-out group-hover:translate-y-[200%]" />
+                <ArrowDown size={14} weight="bold" aria-hidden className="absolute -translate-y-[200%] transition-transform duration-300 ease-out group-hover:translate-y-0" />
+              </span>
             </motion.a>
             <motion.a
-              href="#financials" onClick={onNav('financials')} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}
-              className="inline-flex items-center rounded-full border border-white/30 bg-white/5 px-6 py-3.5 text-[15px] font-medium text-[#f4f4f2] backdrop-blur-md transition-colors hover:bg-white/15"
+              href="#financials" onClick={onNav('financials')} whileHover={{ y: -1 }} whileTap={{ y: 1, scale: 0.985 }}
+              className="inline-flex items-center rounded-full border border-white/30 bg-white/5 px-5 py-2.5 text-sm font-medium text-[#f4f4f2] backdrop-blur-md transition-colors hover:bg-white/15"
             >
               View financials
             </motion.a>
@@ -252,9 +257,11 @@ export function Hero() {
         </div>
 
         {/* Slide tabs: click to jump; the active bar fills over the slide's duration. */}
+        <div className="mt-10 h-4 text-[11px] text-[#f4f4f2]/60 md:hidden">{slides[i].label}: {slides[i].stat}</div>
         <motion.ol
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 1.2 }}
-          className="mt-14 grid grid-cols-3 gap-4 md:gap-8"
+          className="mt-3 grid gap-3 md:mt-10 md:gap-6"
+          style={{ gridTemplateColumns: `repeat(${slides.length}, minmax(0, 1fr))` }}
         >
           {slides.map((sl, n) => (
             <li key={sl.id}>
@@ -269,8 +276,9 @@ export function Hero() {
                     />
                   )}
                 </span>
-                <span className={`mt-3 block truncate text-xs transition-colors duration-500 md:text-sm ${n === i ? 'text-[#f4f4f2]' : 'text-[#f4f4f2]/50 group-hover:text-[#f4f4f2]/80'}`}>
-                  {sl.label}
+                <span className={`mt-3 hidden transition-colors duration-500 md:block ${n === i ? 'text-[#f4f4f2]' : 'text-[#f4f4f2]/50 group-hover:text-[#f4f4f2]/80'}`}>
+                  <span className="block truncate text-sm">{sl.label}</span>
+                  <span className="num mt-1 block truncate text-xs opacity-70">{sl.stat}</span>
                 </span>
               </button>
             </li>

@@ -38,12 +38,15 @@ export const financials = {
 
 export const hero = {
   title: 'Building businesses. Creating value.',
-  sub: 'Headquartered in Surat, Gujarat, with eleven business verticals and FY 2025-26 group turnover of ₹53.83 B.',
-  // Rotating backdrop: one real photo per part of the group, each linking to its section.
+  sub: 'From coal and salt to concrete, live events and community: eleven businesses, one group, built in Surat. FY 2025-26 turnover ₹53.83 B.',
+  // Rotating backdrop in story order: Source > Build > Experience > Impact, core revenue first. stat: one proof point per slide.
+  // TODO: replace the three stock() slides with real drone shots of coal port, salt works and an RMC plant (IMAGE_ASSETS.md #8).
   slides: [
-    { img: drive('18J5c1ZvVFORtid-3ozXYJSmp3DTlGxDU', 2400), label: 'Kratos Lifestyle Club', alt: 'Kratos Lifestyle Club at night', id: 'kratos' },
-    { img: drive('1M3ncKmSPAXXQKYlpOJDeGTDMKE0-qKVv', 2400), label: 'Yashvi Navratri', alt: 'Yashvi Navratri stage, flagship event of Yashvi Entertainments', id: 'entertainment' },
-    { img: drive('1b3OlbxXXZa-zYyKqadTsqfMRjitM25CC', 2400), label: 'Yashvi Foundation', alt: 'Yashvi Foundation education initiative', id: 'foundation' },
+    { img: drive('1zGLp8cySBaKVVUFNSrYy7_AFy-qi53mj', 2400), label: 'Yashvi Foundation', stat: '8,78,690+ meals and prasadam served', alt: 'Yashvi Foundation education initiative', id: 'foundation' },
+    { img: stock('photo-1523848309072-c199db53f137', 2400), label: 'Coal', stat: '28M+ MT handled a year', alt: 'Excavators and haul trucks working in an open-pit coal mine', id: 'coal' },
+    { img: stock('photo-1769407615400-1c9afc463c5a', 2400), label: 'Industrial Salt', stat: 'Approx. 9,500 acres of salt works', alt: 'Aerial view of salt evaporation ponds', id: 'salt' },
+    { img: stock('photo-1466803136990-7c174b34ff32', 2400), label: 'RMC and Infrastructure', stat: '07 RMC batching plants', alt: 'Aerial view of a large construction site', id: 'rmc' },
+    { img: drive('1M3ncKmSPAXXQKYlpOJDeGTDMKE0-qKVv', 2400), label: 'Yashvi Navratri', stat: '9,75,000+ audience reach', alt: 'Yashvi Navratri stage, flagship event of Yashvi Entertainments', id: 'entertainment' },
   ],
 }
 
