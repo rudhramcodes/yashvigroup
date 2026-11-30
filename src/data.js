@@ -1,3 +1,4 @@
+import saltImg from '../assets/salt.avif'
 // Single source of truth for every word and number on the site.
 // Source: "YASHVI GROUP OF COMPANIES Profile.docx" (cross-checked line by line, 2026-11-28).
 // Rule: only facts stated in the profile. Derived figures (CAGR, shares, sums) are computed in components from the numbers below.
@@ -44,9 +45,9 @@ export const hero = {
   slides: [
     { img: drive('1zGLp8cySBaKVVUFNSrYy7_AFy-qi53mj', 2400), label: 'Yashvi Foundation', stat: '8,78,690+ meals and prasadam served', alt: 'Yashvi Foundation education initiative', id: 'foundation' },
     { img: stock('photo-1523848309072-c199db53f137', 2400), label: 'Coal', stat: '28M+ MT handled a year', alt: 'Excavators and haul trucks working in an open-pit coal mine', id: 'coal' },
-    { img: stock('photo-1769407615400-1c9afc463c5a', 2400), label: 'Industrial Salt', stat: 'Approx. 9,500 acres of salt works', alt: 'Aerial view of salt evaporation ponds', id: 'salt' },
+    { img: saltImg, label: 'Industrial Salt', stat: 'Approx. 9,500 acres of salt works', alt: 'A white salt heap beside salt evaporation ponds', id: 'salt' },
     { img: stock('photo-1466803136990-7c174b34ff32', 2400), label: 'RMC and Infrastructure', stat: '07 RMC batching plants', alt: 'Aerial view of a large construction site', id: 'rmc' },
-    { img: drive('1M3ncKmSPAXXQKYlpOJDeGTDMKE0-qKVv', 2400), label: 'Yashvi Navratri', stat: '9,75,000+ audience reach', alt: 'Yashvi Navratri stage, flagship event of Yashvi Entertainments', id: 'entertainment' },
+    { img: drive('173yXNPhIoJg4nMTMOGHmkctwVroyG50-', 2400), label: 'Yashvi Navratri', stat: '9,75,000+ audience reach', alt: 'Yashvi Navratri stage, flagship event of Yashvi Entertainments', id: 'entertainment' },
   ],
 }
 
@@ -61,20 +62,24 @@ export const highlights = {
   points: [
     {
       title: 'Commodity scale',
+      figure: 'Pillars rising like heaped stockpiles',
       share: true, // value and sentence derived in Highlights from financials.byCompany
     },
     {
       title: 'Supply chain depth',
+      figure: 'A hub lighting paths out to its branches',
       value: '28M+ MT',
       text: 'Coal handled per year, with 67+ industrial customers and 14 major ports served.',
     },
     {
       title: 'Infrastructure credentials',
+      figure: 'A lift travelling between the floors of a building',
       value: '1,40,000+ m³',
       text: 'Cubic metres supplied to RMC client groups. Yashvi Greeneco’s construction materials were used in Surat’s tallest commercial space, and its RMC within Surat International Airport premises.',
     },
     {
       title: 'Consumer and community reach',
+      figure: 'Tiles linked around a central hub',
       value: '9,75,000+',
       text: 'Event audience reach, alongside around 4,800+ active Kratos members and 8,78,690+ meals and prasadam served by Yashvi Foundation.',
     },

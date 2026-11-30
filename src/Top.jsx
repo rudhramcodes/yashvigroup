@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Terrain, Relay, Elevator, Hub, Plot } from '@lucasmarkes/hairline/react'
 import { motion, animate, AnimatePresence, useMotionValue, useScroll, useTransform, useMotionValueEvent } from 'motion/react'
 import { ArrowDown, ArrowLeft, ArrowRight, List, X } from '@phosphor-icons/react'
 import { logo, hero, highlights, financials, founder, journey, ease } from './data'
@@ -33,12 +34,12 @@ const onNav = (id, after) => (e) => {
 }
 
 // Y mark cropped out of the Drive logo PNG (the file has wide transparent padding).
-function Mark({ light }) {
+function Mark() {
   return (
     <span className="relative block h-9 overflow-hidden" style={{ aspectRatio: '980 / 940' }}>
       <img
         src={logo} alt="" referrerPolicy="no-referrer"
-        className={`absolute max-w-none transition-[filter] duration-500 ${light ? 'brightness-0 invert' : ''}`}
+        className="absolute max-w-none"
         style={{ width: '275.1%', left: '-86.73%', top: '-31.6%' }}
       />
     </span>
@@ -65,7 +66,7 @@ export function Nav() {
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id in alias ? alias[e.target.id] : e.target.id)),
       { rootMargin: '-45% 0px -50% 0px' },
     )
-    ;[...links.map(([, id]) => id), 'ventures', 'top'].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el) })
+      ;[...links.map(([, id]) => id), 'ventures', 'top'].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el) })
     return () => io.disconnect()
   }, [])
 
@@ -77,13 +78,12 @@ export function Nav() {
       initial={{ y: -80, opacity: 0 }}
       animate={{ y: '0%', opacity: 1 }}
       transition={{ duration: 0.6, ease }}
-      className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,box-shadow] duration-500 ${
-        light ? 'border-b border-transparent bg-transparent' : 'border-b border-line/80 bg-bg/90 shadow-[0_8px_30px_-12px_rgba(21,24,30,0.12)] backdrop-blur-xl'
-      }`}
+      className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,box-shadow] duration-500 ${light ? 'border-b border-transparent bg-transparent' : 'border-b border-line/80 bg-bg/90 shadow-[0_8px_30px_-12px_rgba(21,24,30,0.12)] backdrop-blur-xl'
+        }`}
     >
       <nav className="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between px-4 md:px-8">
         <a href="#top" onClick={onNav('top', () => setOpen(false))} aria-label="Yashvi Group home" className="flex items-center gap-3">
-          <Mark light={light} />
+          <Mark />
           <span className={`leading-tight transition-colors duration-500 ${light ? 'text-[#f4f4f2]' : 'text-ink'}`}>
             <span className="block text-[17px] font-semibold tracking-tight">Yashvi Group</span>
             <span className={`block text-[11px] tracking-wide ${light ? 'text-[#f4f4f2]/70' : 'text-muted'}`}>of Companies</span>
@@ -107,9 +107,8 @@ export function Nav() {
                 href={`#${id}`}
                 onClick={onNav(id)}
                 onMouseEnter={() => setHover(id)}
-                className={`relative block rounded-full px-3.5 py-2 transition-colors ${
-                  light ? 'text-[#f4f4f2]/85 hover:text-[#f4f4f2]' : pill === id ? 'text-ink' : 'text-muted hover:text-ink'
-                }`}
+                className={`relative block rounded-full px-3.5 py-2 transition-colors ${light ? 'text-[#f4f4f2]/85 hover:text-[#f4f4f2]' : pill === id ? 'text-ink' : 'text-muted hover:text-ink'
+                  }`}
               >
                 {label}
               </a>
@@ -203,7 +202,7 @@ export function Hero() {
           <motion.img
             key={i} draggable={false}
             src={slides[i].img} alt={slides[i].alt} referrerPolicy="no-referrer" fetchPriority={i === 0 ? 'high' : undefined}
-            className="absolute inset-0 h-full w-full object-cover"
+            className={`absolute inset-0 h-full w-full object-cover ${i === 4 ? 'object-[center_65%]' : 'object-center'}`}
             initial={{ opacity: 0, scale: 1.14 }}
             animate={{ opacity: 1, scale: 1.02 }}
             exit={{ opacity: 0 }}
@@ -296,6 +295,27 @@ export function Hero() {
   )
 }
 
+// One hairline figure per highlight card, in card order: terrain (commodity piles), relay (ports and customers),
+// elevator (buildings), hub (community). Plays on its own until a pointer arrives.
+const pointFigures = [Terrain, Relay, Elevator, Hub]
+const figureColours = {
+  '--hairline-plate': 'var(--bg)', '--hairline-hi': 'var(--accent)', '--hairline-edge': 'var(--ink)',
+  '--hairline-mid': 'var(--muted)', '--hairline-lo': 'var(--line)',
+}
+// Plot sits on the navy turnover banner: plates take the navy, lines go white.
+const bannerColours = {
+  '--hairline-plate': 'var(--accent)', '--hairline-hi': '#fff', '--hairline-edge': 'rgb(255 255 255 / 0.7)',
+  '--hairline-mid': 'rgb(255 255 255 / 0.45)', '--hairline-lo': 'rgb(255 255 255 / 0.2)',
+}
+function PointFigure({ i, label }) {
+  const F = pointFigures[i]
+  return (
+    <div className="rounded-lg bg-bg px-6 py-2" style={figureColours}>
+      <F play intensity={0.65} label={label} className="mx-auto max-w-[260px]" />
+    </div>
+  )
+}
+
 // Growth highlights: the group at a glance on one screen.
 // Derived figures (CAGR, coal and salt share) are computed from financials so they always match the chart below.
 export function Highlights() {
@@ -312,7 +332,10 @@ export function Highlights() {
 
         <div className="mt-14 grid gap-4 lg:grid-cols-[1.15fr_1fr]">
           <Reveal className="flex flex-col justify-between gap-10 rounded-xl bg-accent p-6 text-on-accent sm:p-8 md:p-12">
-            <div className="text-sm opacity-80">Consolidated group turnover, {latest.year}</div>
+            <div className="flex items-start justify-between gap-6">
+              <div className="text-sm opacity-80">Consolidated group turnover, {latest.year}</div>
+              <Plot play theme="dark" intensity={0.65} label="A bar chart whose bars lift in turn" className="-mr-2 -mt-4 w-36 shrink-0 sm:w-48 md:-mr-4 md:w-60" style={bannerColours} />
+            </div>
             <div>
               <div className="num whitespace-nowrap text-5xl font-medium leading-none tracking-tighter sm:text-6xl md:text-8xl">
                 <CountUp value={`₹${latest.value.toFixed(2)} B`} />
@@ -334,14 +357,17 @@ export function Highlights() {
 
         <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {highlights.points.map((p, i) => (
-            <Reveal key={p.title} delay={0.06 * i} className="flex flex-col rounded-xl border border-line bg-surface p-7">
-              <div className="text-sm font-medium text-accent">{p.title}</div>
-              <div className="num mt-6 text-3xl font-medium tracking-tight sm:mt-8 sm:text-4xl">
-                <CountUp value={p.share ? `${coreShare.toFixed(1)}%` : p.value} />
+            <Reveal key={p.title} delay={0.06 * i} className="flex flex-col rounded-xl border border-line bg-surface p-3">
+              <PointFigure i={i} label={p.figure} />
+              <div className="flex flex-1 flex-col px-4 pb-4 pt-6">
+                <div className="text-sm font-medium text-accent">{p.title}</div>
+                <div className="num mt-4 text-3xl font-medium tracking-tight sm:text-4xl">
+                  <CountUp value={p.share ? `${coreShare.toFixed(1)}%` : p.value} />
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-muted">
+                  {p.share ? 'of FY 2025-26 company-wise turnover came from the coal and industrial salt companies.' : p.text}
+                </p>
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-muted">
-                {p.share ? 'of FY 2025-26 company-wise turnover came from the coal and industrial salt companies.' : p.text}
-              </p>
             </Reveal>
           ))}
         </div>
