@@ -190,7 +190,7 @@ export function Structure() {
   )
 }
 
-// Vision, the businesses in one moving line (the page's only marquee), and the investor contact.
+// Vision, the businesses in one moving line (the page's only marquee), and the contact.
 export function Closing() {
   const row = [...closing.businesses, ...closing.businesses]
   return (
@@ -226,16 +226,15 @@ export function Closing() {
           <div className="md:justify-self-end">
             {contact.email ? (
               <a href={`mailto:${contact.email}`} className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-[15px] font-medium text-on-accent transition active:scale-[0.98]">
-                Contact investor relations <ArrowUpRight size={16} />
+                Get in touch <ArrowUpRight size={16} />
               </a>
             ) : (
-              <p className="max-w-[32ch] text-sm text-muted">Investor relations contact details will be published here.</p>
+              <p className="max-w-[32ch] text-sm text-muted">Contact details will be published here.</p>
             )}
           </div>
         </div>
         <div className="mt-14 space-y-2 border-t border-line pt-8 text-xs leading-relaxed text-muted">
           <p>{financials.note}</p>
-          <p>Images marked “Representative image” are illustrative and do not depict Group assets.</p>
           <p>© 2026 Yashvi Group of Companies</p>
         </div>
       </Section>

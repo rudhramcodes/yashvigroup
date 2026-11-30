@@ -5,7 +5,7 @@
 // Decision (owner): keep Drive links, no local copies.
 // ponytail: Drive rate-limits bursts (HTTP 429); if images go blank under traffic, export to public/img and point `drive` there.
 export const drive = (id, w = 1600) => `https://lh3.googleusercontent.com/d/${id}=w${w}`
-// Representative photos (Unsplash, free licence) where no real photo exists yet. Photo shows a "Representative image" caption for these.
+// Representative photos (Unsplash, free licence) where no real photo exists yet.
 // TODO: replace each stock() with drive('<id>') once the real photo is uploaded (see IMAGE_ASSETS.md).
 const stock = (id, w = 1600) => `https://images.unsplash.com/${id}?w=${w}&q=75&auto=format&fit=crop`
 
@@ -50,7 +50,7 @@ export const hero = {
   ],
 }
 
-// Investment highlights. The coal and salt share is derived in the component from financials.byCompany.
+// Growth highlights. The coal and salt share is derived in the component from financials.byCompany.
 export const highlights = {
   title: 'A diversified group with an industrial core.',
   stats: [
@@ -227,7 +227,7 @@ export const pillars = [
           { value: '06', label: 'Floors' },
           { value: '03', label: 'F&B outlets' },
           { value: '750+', label: 'Meeting and event capacity' },
-          { value: '₹100 Cr', label: 'Project investment' },
+          { value: '₹100 Cr', label: 'Project value' },
         ],
       },
     ],
@@ -296,7 +296,7 @@ export const realestate = {
     { display: '1,05,000+', unit: 'sq ft', label: 'Commercial portfolio' },
     { display: '15+', label: 'Properties' },
     { display: '5+', label: 'Brands' },
-    { display: '₹178 Cr+', label: 'Property / investment value' },
+    { display: '₹178 Cr+', label: 'Property value' },
   ],
   location: 'Gaurav Path Road, Pal, Surat',
   brands: ['Zudio', 'Burger King'], // TODO: logo usage approval
@@ -322,7 +322,7 @@ export const growth = {
   title: 'Where the next chapter of growth comes from.',
   text: 'The Group’s approach: identify opportunities, build operating capabilities and expand into complementary and emerging sectors.',
   items: [
-    { status: 'Project', area: 'Hospitality', title: 'Holiday Inn Express, Surat', text: '110 rooms, 03 F&B outlets and 750+ meeting and event capacity, with ₹100 Cr project investment.', id: 'hotel' },
+    { status: 'Project', area: 'Hospitality', title: 'Holiday Inn Express, Surat', text: '110 rooms, 03 F&B outlets and 750+ meeting and event capacity: a ₹100 Cr project.', id: 'hotel' },
     { status: 'Planned', area: 'Infrastructure', title: 'Specialised foundation engineering', text: 'Yashvi Greeneco plans to add advanced paver machinery and diaphragm wall equipment.', id: 'rmc' },
     { status: 'In development', area: 'Consumer', title: 'Yashvi Organics', text: 'A proposed direct-to-consumer dairy model, with dedicated retail outlets and a digital ordering platform planned.', id: 'dairy' },
     { status: 'Active', area: 'Real estate', title: 'Long-term brand associations', text: '1,05,000+ sq ft commercial portfolio and 15+ properties, leased to brands such as Zudio and Burger King.', id: 'realestate' },
@@ -421,7 +421,7 @@ export const closing = {
 }
 
 // TODO: the profile has placeholders for address, telephone, email, website and social links.
-// email: null hides the email button until a real investor-relations address is supplied.
+// email: null hides the email button until a real contact address is supplied.
 export const contact = {
   email: null,
   location: 'Headquartered in Surat, Gujarat, India',

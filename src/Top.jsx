@@ -4,7 +4,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, List, X } from '@phosphor-icons/react
 import { logo, hero, highlights, financials, founder, journey, ease } from './data'
 import { Reveal, Photo, Stat, CountUp, Section, Head } from './ui'
 
-// Nav follows the investor story: overview, numbers, portfolio, growth, people, impact.
+// Nav follows the group's growth story: overview, numbers, portfolio, growth, people, impact.
 const links = [
   ['Overview', 'overview'],
   ['Financials', 'financials'],
@@ -45,7 +45,7 @@ function Mark({ light }) {
   )
 }
 
-// Transparent over the hero, frosted white once scrolled. Hides on scroll down, returns on scroll up.
+// Transparent over the hero, frosted white once scrolled. Always pinned to the top.
 // The active section gets a sliding pill (shared layoutId).
 export function Nav() {
   const { scrollY, scrollYProgress } = useScroll()
@@ -166,13 +166,13 @@ export function Nav() {
 
 const SLIDE_MS = 6500
 // Same rule as Photo in ui.jsx: stock stand-ins are labelled so they are never mistaken for Group assets.
-const isStock = (src) => src.includes('images.unsplash.com')
 
 // Rotating photo backdrop (crossfade + slow Ken Burns zoom), word-by-word headline reveal,
 // scroll parallax, and slide tabs whose bars fill as each photo plays.
 export function Hero() {
   const ref = useRef(null)
   const [i, setI] = useState(0)
+  const swipe = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '22%'])
   const textY = useTransform(scrollYProgress, [0, 1], ['0%', '-18%'])
@@ -185,12 +185,24 @@ export function Hero() {
   }, [i, slides.length])
 
   return (
-    <section ref={ref} id="top" className="relative flex min-h-[100dvh] items-end overflow-hidden bg-[#0e0f11]">
+    <section
+      ref={ref} id="top"
+      // Swipe: right-to-left shows the next slide, left-to-right the previous. pan-y keeps vertical page scroll.
+      onPointerDown={(e) => { swipe.current = { x: e.clientX, y: e.clientY } }}
+      onPointerUp={(e) => {
+        if (!swipe.current) return
+        const x = e.clientX - swipe.current.x, y = e.clientY - swipe.current.y
+        swipe.current = null
+        if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y)) setI((n) => (n + (x < 0 ? 1 : -1) + slides.length) % slides.length)
+      }}
+      onPointerCancel={() => { swipe.current = null }}
+      className="relative flex min-h-[100dvh] touch-pan-y items-end overflow-hidden bg-[#0e0f11]"
+    >
       <motion.div style={{ y: bgY }} className="absolute inset-0">
         <AnimatePresence initial={false}>
           <motion.img
-            key={i}
-            src={slides[i].img} alt={isStock(slides[i].img) ? `Representative image: ${slides[i].alt}` : slides[i].alt} referrerPolicy="no-referrer" fetchPriority={i === 0 ? 'high' : undefined}
+            key={i} draggable={false}
+            src={slides[i].img} alt={slides[i].alt} referrerPolicy="no-referrer" fetchPriority={i === 0 ? 'high' : undefined}
             className="absolute inset-0 h-full w-full object-cover"
             initial={{ opacity: 0, scale: 1.14 }}
             animate={{ opacity: 1, scale: 1.02 }}
@@ -203,11 +215,6 @@ export function Hero() {
       </motion.div>
       <div className="absolute inset-0 bg-gradient-to-t from-[#0e0f11]/90 via-[#0e0f11]/40 to-transparent" />
       <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#0e0f11]/60 to-transparent" />
-      {isStock(slides[i].img) && (
-        <span className="absolute right-4 top-24 rounded-full bg-[#15181e]/55 px-3 py-1 text-[11px] text-[#f4f4f2] backdrop-blur-sm md:right-8">
-          Representative image
-        </span>
-      )}
 
       <motion.div style={{ opacity: fade, y: textY }} className="relative mx-auto w-full max-w-[1320px] px-4 pb-8 pt-32 md:px-8 md:pb-10">
         <h1 className="max-w-[14ch] text-4xl font-medium leading-[1.05] tracking-tight text-[#f4f4f2] md:text-6xl lg:text-7xl">
@@ -228,7 +235,7 @@ export function Hero() {
           <motion.p
             initial={{ opacity: 0, y: 20, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 1, delay: 0.85, ease }}
-            className="max-w-[46ch] text-base leading-relaxed text-[#f4f4f2]/80"
+            className="max-w-[40ch] text-base leading-relaxed text-[#f4f4f2]/80"
           >
             {hero.sub}
           </motion.p>
@@ -289,7 +296,7 @@ export function Hero() {
   )
 }
 
-// Investment highlights: the one-screen answer to "why look closer?".
+// Growth highlights: the group at a glance on one screen.
 // Derived figures (CAGR, coal and salt share) are computed from financials so they always match the chart below.
 export function Highlights() {
   const t = financials.turnover
@@ -301,7 +308,7 @@ export function Highlights() {
   return (
     <section id="overview" className="py-20 md:py-28">
       <div className="mx-auto max-w-[1320px] px-4 md:px-8">
-        <Head eyebrow="Investment highlights" title={highlights.title} />
+        <Head eyebrow="Growth highlights" title={highlights.title} />
 
         <div className="mt-14 grid gap-4 lg:grid-cols-[1.15fr_1fr]">
           <Reveal className="flex flex-col justify-between gap-10 rounded-xl bg-accent p-6 text-on-accent sm:p-8 md:p-12">

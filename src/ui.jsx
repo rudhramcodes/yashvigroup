@@ -18,7 +18,6 @@ export function Reveal({ as = 'div', delay = 0, className, children }) {
 }
 
 // Photo eases out of a slight zoom as it enters the viewport; hover adds a slow push-in.
-// Stock stand-ins get a "Representative image" caption so investors never mistake them for Group assets.
 export function Photo({ src, alt, className = '' }) {
   if (!src)
     return (
@@ -26,12 +25,11 @@ export function Photo({ src, alt, className = '' }) {
         <div><div className="font-medium text-ink">{alt}</div>Photo to be supplied</div>
       </div>
     )
-  const representative = src.includes('images.unsplash.com')
   return (
     <figure className={`group relative overflow-hidden rounded-xl bg-surface ${className}`}>
       <motion.img
         src={src}
-        alt={representative ? `Representative image: ${alt}` : alt}
+        alt={alt}
         loading="lazy"
         referrerPolicy="no-referrer"
         className="h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]"
@@ -40,11 +38,6 @@ export function Photo({ src, alt, className = '' }) {
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: 1.4, ease }}
       />
-      {representative && (
-        <figcaption className="absolute bottom-3 left-3 rounded-full bg-[#15181e]/55 px-3 py-1 text-[11px] text-[#f4f4f2] backdrop-blur-sm">
-          Representative image
-        </figcaption>
-      )}
     </figure>
   )
 }
