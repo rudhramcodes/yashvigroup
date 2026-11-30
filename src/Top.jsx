@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, animate, AnimatePresence, useMotionValue, useReducedMotion, useScroll, useTransform, useMotionValueEvent } from 'motion/react'
+import { motion, animate, AnimatePresence, useMotionValue, useScroll, useTransform, useMotionValueEvent } from 'motion/react'
 import { ArrowDown, ArrowLeft, ArrowRight, List, X } from '@phosphor-icons/react'
 import { logo, hero, highlights, financials, founder, journey, ease } from './data'
 import { Reveal, Photo, Stat, CountUp, Section, Head } from './ui'
@@ -176,7 +176,6 @@ const SLIDE_MS = 6500
 // scroll parallax, and slide tabs whose bars fill as each photo plays.
 export function Hero() {
   const ref = useRef(null)
-  const reduce = useReducedMotion()
   const [i, setI] = useState(0)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '22%'])
@@ -185,10 +184,9 @@ export function Hero() {
   const slides = hero.slides
 
   useEffect(() => {
-    if (reduce) return
     const t = setTimeout(() => setI((n) => (n + 1) % slides.length), SLIDE_MS)
     return () => clearTimeout(t)
-  }, [i, reduce, slides.length])
+  }, [i, slides.length])
 
   return (
     <section ref={ref} id="top" className="relative flex min-h-[100dvh] items-end overflow-hidden bg-[#0e0f11]">
@@ -266,7 +264,7 @@ export function Hero() {
                     <motion.span
                       key={`${i}-bar`}
                       className="block h-full origin-left bg-[#f4f4f2]"
-                      initial={{ scaleX: reduce ? 1 : 0 }} animate={{ scaleX: 1 }}
+                      initial={{ scaleX: 0 }} animate={{ scaleX: 1 }}
                       transition={{ duration: SLIDE_MS / 1000, ease: 'linear' }}
                     />
                   )}

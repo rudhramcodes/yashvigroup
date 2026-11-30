@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { motion, animate, useInView, useReducedMotion } from 'motion/react'
+import { motion, animate, useInView } from 'motion/react'
 import { ease } from './data'
 
 export function Reveal({ as = 'div', delay = 0, className, children }) {
@@ -53,7 +53,6 @@ export function Photo({ src, alt, className = '' }) {
 export function CountUp({ value }) {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, amount: 0.6 })
-  const reduce = useReducedMotion()
   const raw = /^(19|20)\d\d$/.test(value) ? null : value.match(/\d[\d,]*(\.\d+)?/)?.[0] // years stay static
   const decimals = raw?.split('.')[1]?.length ?? 0
   const pad = raw && /^0\d+$/.test(raw) ? raw.length : 0 // "07" style zero-padded integers
@@ -63,17 +62,17 @@ export function CountUp({ value }) {
         : n.toFixed(decimals)
 
   useEffect(() => {
-    if (!raw || !inView || reduce) return
+    if (!raw || !inView) return
     const controls = animate(0, parseFloat(raw.replace(/,/g, '')), {
       duration: 1.6,
       ease,
       onUpdate: (n) => { if (ref.current) ref.current.textContent = value.replace(raw, fmt(n)) },
     })
     return () => controls.stop()
-  }, [inView, reduce]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [inView]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Start at zero so the final figure doesn't flash before counting.
-  return <span ref={ref}>{raw && !reduce ? value.replace(raw, fmt(0)) : value}</span>
+  return <span ref={ref}>{raw ? value.replace(raw, fmt(0)) : value}</span>
 }
 
 // Big number, small unit: "14,00,000 MT" renders as 14,00,000 + a smaller "MT", so values never break mid-figure.

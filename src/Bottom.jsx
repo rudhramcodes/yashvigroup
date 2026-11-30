@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { motion, useScroll, useTransform } from 'motion/react'
 import { ArrowUpRight } from '@phosphor-icons/react'
 import { financials, growth, foundation, structure, closing, contact, ease } from './data'
 import { Reveal, Photo, Stat, CountUp, Section, Head } from './ui'
@@ -97,7 +97,6 @@ export function Financials() {
 // Growth roadmap: initiatives from the profile with their stated status. The spine draws itself as you scroll.
 export function Growth() {
   const ref = useRef(null)
-  const reduce = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 75%', 'end 60%'] })
   const draw = useTransform(scrollYProgress, [0, 1], [0, 1])
 
@@ -116,7 +115,7 @@ export function Growth() {
 
         <ol ref={ref} className="relative space-y-4 pl-7 md:pl-10">
           <span className="absolute bottom-2 left-[7px] top-2 w-px bg-line md:left-[9px]" aria-hidden />
-          <motion.span style={{ scaleY: reduce ? 1 : draw }} className="absolute bottom-2 left-[7px] top-2 w-px origin-top bg-accent md:left-[9px]" aria-hidden />
+          <motion.span style={{ scaleY: draw }} className="absolute bottom-2 left-[7px] top-2 w-px origin-top bg-accent md:left-[9px]" aria-hidden />
           {growth.items.map((g, i) => (
             <Reveal as="li" key={g.title} delay={i * 0.05} className="relative">
               <span className="absolute -left-7 top-8 grid size-4 place-items-center rounded-full border-2 border-accent bg-surface md:-left-10 md:size-5" aria-hidden />
@@ -193,7 +192,6 @@ export function Structure() {
 
 // Vision, the businesses in one moving line (the page's only marquee), and the investor contact.
 export function Closing() {
-  const reduce = useReducedMotion()
   const row = [...closing.businesses, ...closing.businesses]
   return (
     <footer id="contact" className="border-t border-line">
@@ -208,7 +206,7 @@ export function Closing() {
       <div className="overflow-hidden border-y border-line py-6" aria-label={`Our businesses: ${closing.businesses.join(', ')}`}>
         <motion.ul
           className="flex w-max gap-14 whitespace-nowrap text-2xl font-medium tracking-tight text-muted md:gap-20 md:text-4xl"
-          animate={reduce ? undefined : { x: ['0%', '-50%'] }}
+          animate={{ x: ['0%', '-50%'] }}
           transition={{ duration: 40, ease: 'linear', repeat: Infinity }}
           aria-hidden
         >
