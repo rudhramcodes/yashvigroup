@@ -3,6 +3,7 @@ import { motion, useInView } from 'motion/react'
 import { ArrowRight, ArrowUpRight, MapPin } from '@phosphor-icons/react'
 import { financials, growth, foundation, structure, closing, contact, ease } from './data'
 import { Reveal, Photo, Stat, CountUp, Section, Head } from './ui'
+import { Mark } from './Top'
 
 const fmt = (n) => `₹${n.toFixed(2)} B`
 const pct = (a, b) => `${b > a ? '+' : ''}${(((b - a) / a) * 100).toFixed(1)}%`
@@ -320,9 +321,9 @@ export function Closing() {
         </Reveal>
       </Section>
 
-      <div className="overflow-hidden border-y border-line py-6" aria-label={`Our businesses: ${closing.businesses.join(', ')}`}>
+      <div className="overflow-hidden bg-accent py-6" aria-label={`Our businesses: ${closing.businesses.join(', ')}`}>
         <motion.ul
-          className="flex w-max gap-14 whitespace-nowrap text-2xl font-medium tracking-tight text-muted md:gap-20 md:text-4xl"
+          className="flex w-max gap-14 whitespace-nowrap text-2xl font-medium tracking-tight text-on-accent md:gap-20 md:text-4xl"
           animate={{ x: ['0%', '-50%'] }}
           transition={{ duration: 40, ease: 'linear', repeat: Infinity }}
           aria-hidden
@@ -335,9 +336,12 @@ export function Closing() {
 
       <Section className="py-14">
         <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3 md:gap-10">
-          <div>
-            <div className="text-lg font-semibold">Yashvi Group of Companies</div>
-            <div className="mt-1 text-sm text-muted">{closing.tagline}</div>
+          <div className="flex items-center gap-4">
+            <Mark className="h-12" />
+            <div>
+              <div className="text-lg font-semibold">Yashvi Group of Companies</div>
+              <div className="mt-1 text-sm text-muted">{closing.tagline}</div>
+            </div>
           </div>
           <div className="text-sm text-muted">{contact.location}</div>
           <div className="md:justify-self-end">
