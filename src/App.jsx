@@ -9,6 +9,11 @@ import { Financials, Growth, Foundation, Structure, Closing } from './Bottom'
 // is off (Settings > Accessibility > Visual effects), which is common on office PCs, "best performance"
 // mode and remote desktops. With reducedMotion="user" that silently froze the site's motion on those
 // machines while Mac, iOS and Android (where the equivalent setting is off by default) looked fine.
+// The hairline figures read that media query themselves (no option to opt out) and snap without easing
+// under it, so answer it "no" for them too. Runs before the first figure mounts.
+const media = window.matchMedia.bind(window)
+window.matchMedia = (q) => media(/prefers-reduced-motion:\s*reduce/.test(q) ? 'not all' : q)
+
 export default function App() {
   return (
     <MotionConfig reducedMotion="never">

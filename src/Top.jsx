@@ -34,9 +34,9 @@ const onNav = (id, after) => (e) => {
 }
 
 // Y mark cropped out of the Drive logo PNG (the file has wide transparent padding).
-function Mark({ light }) {
+export function Mark({ light, className = 'h-9' }) {
   return (
-    <span className="relative block h-9 overflow-hidden" style={{ aspectRatio: '980 / 940' }}>
+    <span className={`relative block shrink-0 overflow-hidden ${className}`} style={{ aspectRatio: '980 / 940' }}>
       <img
         src={logo} alt="" referrerPolicy="no-referrer"
         className={`absolute max-w-none transition-[filter] duration-500 ${light ? 'brightness-0 invert' : ''}`}
@@ -127,7 +127,7 @@ export function Nav() {
           <button
             type="button" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
-            className={`grid size-11 place-items-center rounded-full lg:hidden ${light ? 'bg-white/15 text-[#f4f4f2]' : 'bg-surface text-ink'}`}
+            className={`grid size-11 cursor-pointer place-items-center rounded-full lg:hidden ${light ? 'bg-white/15 text-[#f4f4f2]' : 'bg-surface text-ink'}`}
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span key={open ? 'x' : 'm'} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
@@ -248,7 +248,7 @@ export function Hero() {
             >
               Explore the group
               {/* Arrow swap on hover: one slides out the bottom, a twin drops in from the top. */}
-              <span className="relative grid size-7 place-items-center overflow-hidden rounded-full bg-[#15181e] text-[#f4f4f2]">
+              <span className="relative grid size-7 place-items-center overflow-hidden rounded-full bg-accent text-[#f4f4f2]">
                 <ArrowDown size={14} weight="bold" className="transition-transform duration-300 ease-out group-hover:translate-y-[200%]" />
                 <ArrowDown size={14} weight="bold" aria-hidden className="absolute -translate-y-[200%] transition-transform duration-300 ease-out group-hover:translate-y-0" />
               </span>
