@@ -456,8 +456,10 @@ export function Closing() {
               className={`group inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 self-start rounded-full border border-on-accent/25 py-1.5 pl-5 pr-1.5 text-sm font-medium transition-[color,background-color,border-color] duration-200 hover:border-gold hover:bg-gold hover:text-accent md:self-auto ${focusRing}`}
             >
               Back to top
-              <span className="grid size-8 place-items-center rounded-full bg-on-accent/10 transition-colors duration-200 group-hover:bg-accent/10">
-                <ArrowUp size={14} weight="bold" className="transition-transform duration-300 group-hover:-translate-y-0.5" aria-hidden />
+              {/* Arrow swap on hover, as on the hero's Explore button: one leaves out the top, a twin rises in. */}
+              <span className="relative grid size-8 place-items-center overflow-hidden rounded-full bg-on-accent text-accent">
+                <ArrowUp size={14} weight="bold" aria-hidden className="transition-transform duration-300 ease-out group-hover:-translate-y-[200%]" />
+                <ArrowUp size={14} weight="bold" aria-hidden className="absolute translate-y-[200%] transition-transform duration-300 ease-out group-hover:translate-y-0" />
               </span>
             </button>
           </div>
