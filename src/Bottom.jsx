@@ -372,8 +372,12 @@ export function Closing() {
         <Section className="relative pt-16 md:pt-24">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-end lg:gap-8">
             <div className="lg:col-span-8">
-              <a href={home ? '#top' : '/'} onClick={onNav('top')} aria-label="Yashvi Group home" className={`inline-block rounded-sm ${focusRing}`}>
+              <a href={home ? '#top' : '/'} onClick={onNav('top')} aria-label="Yashvi Group home" className={`inline-flex items-center gap-4 rounded-sm ${focusRing}`}>
                 <Mark light className="h-12" />
+                <span className="leading-tight">
+                  <span className="block text-xl font-semibold tracking-tight">Yashvi Group</span>
+                  <span className="block text-sm tracking-wide text-on-accent/65">of Companies</span>
+                </span>
               </a>
               {/* Fluid so each sentence keeps its own line from phone to desktop. */}
               <p className="mt-10 text-[clamp(2.25rem,4.7vw,3.75rem)] font-medium leading-[1.05] tracking-tight">
