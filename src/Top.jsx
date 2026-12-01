@@ -4,41 +4,7 @@ import { motion, animate, AnimatePresence, useMotionValue, useScroll, useTransfo
 import { ArrowDown, ArrowLeft, ArrowRight, List, X } from '@phosphor-icons/react'
 import { logo, hero, highlights, financials, founder, journey, ease } from './data'
 import { Reveal, Photo, Stat, CountUp, Section, Head } from './ui'
-
-// Off the overview page (on /businesses/) section links go back to "/#id"; a link whose target is on
-// this page scrolls to it, any other navigates normally.
-const home = !location.pathname.startsWith('/businesses')
-const hrefOf = (id, to) => to ?? `${home ? '' : '/'}#${id}`
-
-// Nav follows the group's growth story: overview, numbers, portfolio, growth, people, impact.
-const links = [
-  ['Overview', 'overview'],
-  ['Financials', 'financials'],
-  ['Portfolio', 'portfolio'],
-  ['Businesses', 'businesses', '/businesses/'],
-  ['Growth', 'growth'],
-  ['Leadership', 'leadership'],
-  ['Impact', 'foundation'],
-]
-
-// Smooth, eased scroll to a section (offset for the fixed header).
-function go(id) {
-  const el = document.getElementById(id)
-  if (!el) return
-  const to = id === 'top' ? 0 : el.getBoundingClientRect().top + window.scrollY - 72
-  animate(window.scrollY, to, {
-    duration: 1.1,
-    ease,
-    onUpdate: (v) => window.scrollTo({ top: v, behavior: 'instant' }),
-  })
-}
-
-const onNav = (id, after) => (e) => {
-  after?.()
-  if (!document.getElementById(id)) return
-  e.preventDefault()
-  go(id)
-}
+import { home, hrefOf, links, onNav } from './nav'
 
 // Y mark cropped out of the Drive logo PNG (the file has wide transparent padding).
 export function Mark({ light, className = 'h-9' }) {
@@ -448,9 +414,26 @@ export function Journey() {
   }, [])
 
   const cardW = () => track.current.firstElementChild.offsetWidth + 16
-  const snap = (v) => Math.max(min, Math.min(0, Math.round(v / cardW()) * cardW()))
+  // Rest positions: one per card, the last clamped to the end of the track.
+  const stops = () => {
+    const s = []
+    for (let p = 0; p > min + 1; p -= cardW()) s.push(p)
+    return [...s, min]
+  }
+  // The stop `dir` cards on from the one nearest `from` (0 = nearest itself).
+  const go = (from, dir) => {
+    const s = stops()
+    const at = s.reduce((b, p, k) => (Math.abs(p - from) < Math.abs(s[b] - from) ? k : b), 0)
+    return s[Math.max(0, Math.min(s.length - 1, at + dir))]
+  }
   const step = (dir) => {
-    animate(x, snap(x.get() - dir * cardW()), { type: 'spring', stiffness: 260, damping: 34 })
+    animate(x, go(x.get(), dir), { type: 'spring', stiffness: 260, damping: 34 })
+  }
+  // A swipe moves one card however hard it is flung; a nudge under a sixth of a card settles back.
+  const from = useRef(0)
+  const swipe = (to) => {
+    const d = to - from.current
+    return go(from.current, Math.abs(d) < cardW() / 6 ? 0 : d < 0 ? 1 : -1)
   }
 
   return (
@@ -458,11 +441,11 @@ export function Journey() {
       <div className="mx-auto max-w-[1320px] px-4 md:px-8">
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <Head title={journey.title} text={journey.text} />
-          <div className="flex gap-2">
+          <div className="flex gap-2 self-end">
             {[[-1, ArrowLeft, 'Previous'], [1, ArrowRight, 'Next']].map(([d, Icon, label]) => (
               <button
                 key={label} type="button" aria-label={label} onClick={() => step(d)}
-                className="grid size-12 place-items-center rounded-full border border-line bg-bg text-ink transition hover:border-accent hover:text-accent active:scale-95"
+                className="grid size-12 cursor-pointer place-items-center rounded-full border border-line bg-surface text-accent transition hover:border-accent hover:bg-accent hover:text-on-accent active:scale-95"
               >
                 <Icon size={18} />
               </button>
@@ -476,7 +459,8 @@ export function Journey() {
             drag="x"
             dragConstraints={{ left: min, right: 0 }}
             dragElastic={0.08}
-            dragTransition={{ bounceStiffness: 300, bounceDamping: 30, modifyTarget: snap }}
+            onDragStart={() => { from.current = x.get() }}
+            dragTransition={{ bounceStiffness: 300, bounceDamping: 30, modifyTarget: swipe }}
             style={{ x }}
             className="flex gap-4"
           >

@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react'
 import { motion, useInView } from 'motion/react'
-import { ArrowRight, ArrowUpRight, MapPin } from '@phosphor-icons/react'
-import { financials, growth, foundation, structure, closing, contact, ease } from './data'
+import { ArrowRight, ArrowUp, ArrowUpRight, MapPin } from '@phosphor-icons/react'
+import { financials, growth, foundation, structure, closing, contact, pillars, highlights, ease } from './data'
 import { Reveal, Photo, Stat, CountUp, Section, Head } from './ui'
 import { Mark } from './Top'
+import { home, hrefOf, links, onNav, go } from './nav'
 
 const fmt = (n) => `₹${n.toFixed(2)} B`
 const pct = (a, b) => `${b > a ? '+' : ''}${(((b - a) / a) * 100).toFixed(1)}%`
@@ -259,9 +260,9 @@ export function Foundation() {
     <section id="foundation" className="bg-surface py-20 md:py-28">
       <div className="mx-auto max-w-[1320px] px-4 md:px-8">
         <Head title={foundation.title} text={foundation.text} />
-        <ul className="-mx-4 mt-14 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:-mx-8 md:px-8 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 lg:pb-0">
+        <ul className="-mx-4 mt-14 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:-mx-8 md:scroll-px-8 md:px-8 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 lg:pb-0">
           {foundation.pillars.map((p, i) => (
-            <Reveal as="li" key={p.name} delay={i * 0.06} className="w-[70%] shrink-0 snap-start sm:w-[42%] md:w-[30%] lg:w-auto">
+            <Reveal as="li" key={p.name} delay={i * 0.06} className="w-[80%] shrink-0 snap-start sm:w-[42%] md:w-[30%] lg:w-auto">
               <Photo src={p.img} alt="Yashvi Foundation community activity" className="aspect-[4/5] w-full" />
               <div className="mt-4 font-medium">{p.name}</div>
               <p className="mt-1 text-sm leading-relaxed text-muted">{p.text}</p>
@@ -308,11 +309,39 @@ export function Structure() {
   )
 }
 
-// Vision, the businesses in one moving line (the page's only marquee), and the contact.
+// Footer links: every overview section the header lists (bar the businesses page, which gets its own
+// column) plus the group structure, and every business chapter on /businesses/.
+const groupLinks = [...links.filter(([, , to]) => !to), ['Group structure', 'structure']]
+const ventures = pillars.flatMap((p) => p.ventures)
+// At a glance: the same figures the overview shows (latest turnover, then the highlight stats).
+const latest = financials.turnover.at(-1)
+const glance = [{ value: `₹${latest.value.toFixed(2)} B`, label: `${latest.year} turnover` }, ...highlights.stats]
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold'
+
+function ColHead({ children }) {
+  return (
+    <h2 className="flex items-center gap-2.5 text-xs font-medium uppercase tracking-[0.16em] text-on-accent/60">
+      <span className="size-1.5 rounded-full bg-gold" aria-hidden />
+      {children}
+    </h2>
+  )
+}
+
+// A footer link: 44px to tap; on hover it brightens and a gold arrow slides in.
+function FootLink({ children, ...props }) {
+  return (
+    <a {...props} className={`group/l inline-flex min-h-11 items-center gap-1.5 rounded-sm text-[15px] text-on-accent/75 transition-[color] duration-200 hover:text-on-accent ${focusRing}`}>
+      {children}
+      <ArrowUpRight size={13} weight="bold" aria-hidden className="-translate-x-1 text-gold opacity-0 transition duration-200 group-hover/l:translate-x-0 group-hover/l:opacity-100" />
+    </a>
+  )
+}
+
+// Vision, the businesses in one moving line (the page's only marquee), and the footer.
 export function Closing() {
   const row = [...closing.businesses, ...closing.businesses]
   return (
-    <footer id="contact" className="border-t border-line">
+    <footer className="border-t border-line">
       <Section className="pb-12 pt-20 md:pt-28">
         <Reveal>
           <div className="mb-6 text-xs font-medium uppercase tracking-[0.16em] text-accent">Our vision</div>
@@ -321,44 +350,126 @@ export function Closing() {
         </Reveal>
       </Section>
 
-      <div className="overflow-hidden bg-accent py-6" aria-label={`Our businesses: ${closing.businesses.join(', ')}`}>
-        <motion.ul
-          className="flex w-max gap-14 whitespace-nowrap text-2xl font-medium tracking-tight text-on-accent md:gap-20 md:text-4xl"
-          animate={{ x: ['0%', '-50%'] }}
-          transition={{ duration: 40, ease: 'linear', repeat: Infinity }}
-          aria-hidden
-        >
-          {row.map((b, i) => (
-            <li key={i}>{b}</li>
-          ))}
-        </motion.ul>
-      </div>
+      {/* One navy closing block: the moving business line is its top band, the footer sits under it.
+          "Contact us" lands here, with the head office in view, rather than on the vision above. */}
+      <div id="contact" className="relative overflow-hidden bg-accent text-on-accent selection:bg-gold selection:text-accent">
+        {/* Depth: a lift of light at the top left, a trace of the logo's gold at the right. */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_55%_at_10%_0%,rgb(255_255_255/0.09),transparent_70%),radial-gradient(45%_45%_at_100%_35%,color-mix(in_oklab,var(--gold)_14%,transparent),transparent_70%)]" />
 
-      <Section className="py-14">
-        <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3 md:gap-10">
-          <div className="flex items-center gap-4">
-            <Mark className="h-12" />
-            <div>
-              <div className="text-lg font-semibold">Yashvi Group of Companies</div>
-              <div className="mt-1 text-sm text-muted">{closing.tagline}</div>
+        <div className="relative overflow-hidden border-b border-on-accent/10 py-6" aria-label={`Our businesses: ${closing.businesses.join(', ')}`}>
+          <motion.ul
+            className="flex w-max gap-14 whitespace-nowrap text-2xl font-medium tracking-tight md:gap-20 md:text-4xl"
+            animate={{ x: ['0%', '-50%'] }}
+            transition={{ duration: 40, ease: 'linear', repeat: Infinity }}
+            aria-hidden
+          >
+            {row.map((b, i) => (
+              <li key={i}>{b}</li>
+            ))}
+          </motion.ul>
+        </div>
+
+        <Section className="relative pt-16 md:pt-24">
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-end lg:gap-8">
+            <div className="lg:col-span-8">
+              <a href={home ? '#top' : '/'} onClick={onNav('top')} aria-label="Yashvi Group home" className={`inline-block rounded-sm ${focusRing}`}>
+                <Mark light className="h-12" />
+              </a>
+              {/* Fluid so each sentence keeps its own line from phone to desktop. */}
+              <p className="mt-10 text-[clamp(2.25rem,4.7vw,3.75rem)] font-medium leading-[1.05] tracking-tight">
+                {closing.tagline.split(/(?<=\.)\s+/).map((line, i) => (
+                  <span key={line} className={`block ${i === 2 ? 'text-on-accent/55' : ''}`}>
+                    {line.slice(0, -1)}<span className="text-gold">.</span>
+                  </span>
+                ))}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-on-accent/10 bg-on-accent/[0.04] p-6 md:p-8 lg:col-span-4 lg:col-start-9">
+              <ColHead>Head office</ColHead>
+              <p className="mt-5 flex items-start gap-3 text-lg font-medium leading-snug">
+                <MapPin size={20} weight="fill" className="mt-0.5 shrink-0 text-gold" aria-hidden />
+                {contact.location}
+              </p>
+              {contact.email ? (
+                <a href={`mailto:${contact.email}`} className={`mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-gold px-6 text-[15px] font-medium text-accent transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] ${focusRing}`}>
+                  Get in touch <ArrowUpRight size={16} weight="bold" aria-hidden />
+                </a>
+              ) : (
+                <p className="mt-3 pl-8 text-sm text-on-accent/60">Contact details will be published here.</p>
+              )}
             </div>
           </div>
-          <div className="text-sm text-muted">{contact.location}</div>
-          <div className="md:justify-self-end">
-            {contact.email ? (
-              <a href={`mailto:${contact.email}`} className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-[15px] font-medium text-on-accent transition active:scale-[0.98]">
-                Get in touch <ArrowUpRight size={16} />
+
+          <div className="mt-16 grid grid-cols-2 gap-x-6 gap-y-12 border-t border-on-accent/10 pt-12 md:mt-20 lg:grid-cols-12 lg:gap-x-8">
+            <nav aria-label="The Group" className="lg:col-span-3">
+              <ColHead>The Group</ColHead>
+              <ul className="mt-4">
+                {groupLinks.map(([label, id]) => (
+                  <li key={id}>
+                    <FootLink href={hrefOf(id)} onClick={onNav(id)}>{label}</FootLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <nav aria-label="Businesses" className="lg:col-span-5">
+              <ColHead>Businesses</ColHead>
+              <ul className="mt-4 lg:columns-2 lg:gap-x-8">
+                {ventures.map((v) => (
+                  <li key={v.id}>
+                    <FootLink href={`/businesses/#${v.id}`} onClick={onNav(v.id)}>{v.tab ?? v.name}</FootLink>
+                  </li>
+                ))}
+              </ul>
+              <a href="/businesses/" className={`group mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-on-accent/25 pl-5 pr-4 text-sm font-medium transition-[color,background-color,border-color] duration-200 hover:border-gold hover:bg-gold hover:text-accent ${focusRing}`}>
+                All businesses
+                <ArrowRight size={14} weight="bold" className="transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden />
               </a>
-            ) : (
-              <p className="max-w-[32ch] text-sm text-muted">Contact details will be published here.</p>
-            )}
+            </nav>
+
+            {/* Lines up under the head office card; two-up on a tablet so the rows do not stretch. */}
+            <div className="col-span-2 lg:col-span-4 lg:col-start-9">
+              <ColHead>At a glance</ColHead>
+              <dl className="mt-4 grid md:grid-cols-2 md:gap-x-10 lg:grid-cols-1">
+                {glance.map((s) => (
+                  <div key={s.label} className="flex items-baseline justify-between gap-4 border-t border-on-accent/10 py-3.5">
+                    <dt className="text-sm text-on-accent/60">{s.label}</dt>
+                    <dd className="num text-2xl font-medium tracking-tight">{s.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
+
+          <div className="mt-16 flex flex-col-reverse gap-6 border-t border-on-accent/10 pt-8 md:flex-row md:items-center md:justify-between md:gap-12">
+            <div className="max-w-[80ch] space-y-1.5 text-xs leading-relaxed text-on-accent/55">
+              <p className="text-on-accent/85">© 2026 Yashvi Group of Companies</p>
+              <p>{financials.note}</p>
+            </div>
+            <button
+              type="button" onClick={() => go('top')}
+              className={`group inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 self-start rounded-full border border-on-accent/25 py-1.5 pl-5 pr-1.5 text-sm font-medium transition-[color,background-color,border-color] duration-200 hover:border-gold hover:bg-gold hover:text-accent md:self-auto ${focusRing}`}
+            >
+              Back to top
+              <span className="grid size-8 place-items-center rounded-full bg-on-accent/10 transition-colors duration-200 group-hover:bg-accent/10">
+                <ArrowUp size={14} weight="bold" className="transition-transform duration-300 group-hover:-translate-y-0.5" aria-hidden />
+              </span>
+            </button>
+          </div>
+        </Section>
+
+        {/* Signature: the name across the full width, rising once into view and clipped by the page's foot. */}
+        <div aria-hidden className="relative mx-auto mt-8 max-w-[1320px] select-none overflow-hidden px-4 md:px-8">
+          <motion.div
+            initial={{ y: '35%', opacity: 0 }} whileInView={{ y: '18%', opacity: 1 }}
+            viewport={{ once: true, amount: 0.3 }} transition={{ duration: 1.2, ease }}
+            className="whitespace-nowrap text-center text-[15.2vw] font-semibold leading-[0.9] tracking-[-0.055em] text-on-accent/[0.09] [mask-image:linear-gradient(to_bottom,black_40%,transparent)] min-[1320px]:text-[12.4rem]"
+          >
+            Yashvi Group
+          </motion.div>
         </div>
-        <div className="mt-14 space-y-2 border-t border-line pt-8 text-xs leading-relaxed text-muted">
-          <p>{financials.note}</p>
-          <p>© 2026 Yashvi Group of Companies</p>
-        </div>
-      </Section>
+      </div>
     </footer>
   )
 }

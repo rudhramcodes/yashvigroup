@@ -11,6 +11,7 @@
   --line: #dde3ec;
   --accent: #20396a;   /* Yashvi navy, from the group logo */
   --on-accent: #f8fafc;
+  --gold: #f0ab54;     /* Yashvi logo yellow, sampled from the favicon; small accents only */
 }
 
 @theme inline {
@@ -21,6 +22,7 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-gold: var(--gold);
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
